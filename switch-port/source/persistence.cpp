@@ -18,6 +18,28 @@ void commitStorage() {
 #endif
 }
 
+bool parseSettingsFile(const std::string& path, UserSettings& settings) {
+    std::ifstream input(path);
+    std::string header;
+    UserSettings loaded;
+    int largeText = 0;
+    int reduceMotion = 0;
+    if (!(input >> header) || header != "JWTL_SETTINGS_V1") return false;
+    if (!(input >> loaded.volume >> largeText >> reduceMotion)) return false;
+    if (loaded.volume < 0 || loaded.volume > 10
+        || (largeText != 0 && largeText != 1)
+        || (reduceMotion != 0 && reduceMotion != 1)) return false;
+    loaded.largeText = largeText != 0;
+    loaded.reduceMotion = reduceMotion != 0;
+    settings = loaded;
+    return true;
+}
+
+bool readableFileExists(const std::string& path) {
+    std::ifstream input(path);
+    return static_cast<bool>(input);
+}
+
 }  // namespace
 
 double PersistentStats::accuracy() const {
@@ -171,6 +193,80 @@ bool deleteGameFile(const std::string& path) {
 bool fileExists(const std::string& path) {
     std::ifstream input(path);
     return static_cast<bool>(input);
+}
+
+bool loadSettingsFile(const std::string& path, UserSettings& settings) {
+    if (parseSettingsFile(path, settings)) return true;
+    if (parseSettingsFile(path + ".bak", settings)) return true;
+    return parseSettingsFile(path + ".bak.prev", settings);
+}
+
+bool saveSettingsFile(const std::string& path, const UserSettings& settings) {
+    if (settings.volume < 0 || settings.volume > 10) {
+        return false;
+    }
+    const std::string temporaryPath = path + ".tmp";
+    std::ofstream output(temporaryPath, std::ios::trunc);
+    if (!output) {
+        return false;
+    }
+    output << "JWTL_SETTINGS_V1\n" << settings.volume << ' '
+        << (settings.largeText ? 1 : 0) << ' '
+        << (settings.reduceMotion ? 1 : 0) << '\n';
+    output.close();
+    if (!output) {
+        std::remove(temporaryPath.c_str());
+        return false;
+    }
+    const std::string backupPath = path + ".bak";
+    const std::string previousBackupPath = backupPath + ".prev";
+    const bool hasPrimary = readableFileExists(path);
+    const bool hasBackup = readableFileExists(backupPath);
+    UserSettings primarySettings;
+    UserSettings backupSettings;
+    const bool primaryValid = parseSettingsFile(path, primarySettings);
+    const bool backupValid = parseSettingsFile(backupPath, backupSettings);
+    bool movedGoodBackup = false;
+
+    if (hasBackup) {
+        if (!primaryValid && backupValid) {
+            if (readableFileExists(previousBackupPath)
+                && std::remove(previousBackupPath.c_str()) != 0) {
+                std::remove(temporaryPath.c_str());
+                return false;
+            }
+            if (std::rename(backupPath.c_str(), previousBackupPath.c_str()) != 0) {
+                std::remove(temporaryPath.c_str());
+                return false;
+            }
+            movedGoodBackup = true;
+        } else if (std::remove(backupPath.c_str()) != 0) {
+            std::remove(temporaryPath.c_str());
+            return false;
+        }
+    }
+
+    if (hasPrimary) {
+        if (std::rename(path.c_str(), backupPath.c_str()) != 0) {
+            if (movedGoodBackup) std::rename(previousBackupPath.c_str(), backupPath.c_str());
+            std::remove(temporaryPath.c_str());
+            return false;
+        }
+        commitStorage();
+    }
+    if (std::rename(temporaryPath.c_str(), path.c_str()) != 0) {
+        if (hasPrimary) {
+            if (std::rename(backupPath.c_str(), path.c_str()) == 0) commitStorage();
+        }
+        if (movedGoodBackup) std::rename(previousBackupPath.c_str(), backupPath.c_str());
+        std::remove(temporaryPath.c_str());
+        return false;
+    }
+    commitStorage();
+    if (readableFileExists(backupPath)) std::remove(backupPath.c_str());
+    if (readableFileExists(previousBackupPath)) std::remove(previousBackupPath.c_str());
+    commitStorage();
+    return true;
 }
 
 }  // namespace jwtl

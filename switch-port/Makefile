@@ -14,6 +14,10 @@ host-test:
 		source/card_data.cpp source/game.cpp source/persistence.cpp tests/core_tests.cpp \
 		-o /tmp/jw-timeline-switch-core-tests
 	/tmp/jw-timeline-switch-core-tests
+	clang++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
+		source/card_data.cpp source/game.cpp source/network_protocol.cpp source/network_transport.cpp \
+		tests/network_tests.cpp -o /tmp/jw-timeline-switch-network-tests
+	/tmp/jw-timeline-switch-network-tests
 
 else
 
@@ -30,7 +34,7 @@ BUILD       := build
 SOURCES     := source
 DATA        :=
 INCLUDES    := include
-ROMFS       := ../public
+ROMFS       := romfs
 
 APP_TITLE   := JW Timeline
 APP_AUTHOR  := JW Timeline contributors

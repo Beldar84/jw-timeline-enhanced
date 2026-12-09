@@ -1,9 +1,19 @@
 rules_version = '2';
 
+// Modelo de confianza (plan Spark, sin Cloud Functions para el tiempo real):
+// - Cuentas, amistades, invitaciones y clasificación se escriben desde el
+//   cliente y estas reglas validan cada cambio.
+// - Las partidas en tiempo real son «entre amigos»: los participantes confían
+//   entre sí (el estado completo, manos incluidas, vive en el documento).
+// - El modo por turnos lo gestionan exclusivamente las Cloud Functions.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
       return request.auth != null;
+    }
+
+    function registered() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function owns(userId) {
@@ -14,31 +24,56 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
 
+    function shortText(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function optionalShortText(data, field, maxLength) {
+      return !(field in data) || data[field] == null || shortText(data[field], maxLength);
+    }
+
+    // Añade exactamente el UID de quien escribe (y nada más) a una lista ajena.
     function addsSelfToList(field) {
       return signedIn()
         && onlyChanges([field])
-        && request.resource.data[field].hasAll(resource.data[field])
-        && request.resource.data[field].size() == resource.data[field].size() + 1
-        && request.auth.uid in request.resource.data[field];
+        && !(request.auth.uid in resource.data.get(field, []))
+        && request.resource.data[field].size() == resource.data.get(field, []).size() + 1
+        && request.resource.data[field].toSet() == resource.data.get(field, []).toSet().union([request.auth.uid].toSet());
     }
 
+    // Quita exactamente el UID de quien escribe de una lista ajena.
     function removesSelfFromList(field) {
       return signedIn()
         && onlyChanges([field])
-        && resource.data[field].hasAll(request.resource.data[field])
-        && resource.data[field].size() == request.resource.data[field].size() + 1
-        && !(request.auth.uid in request.resource.data[field]);
+        && request.auth.uid in resource.data.get(field, [])
+        && request.resource.data.get(field, []).toSet() == resource.data[field].toSet().difference([request.auth.uid].toSet());
     }
 
+    // Aceptar una solicitud: solo es posible si el otro usuario se añadió antes
+    // a MIS solicitudes. El dueño ya no puede añadirse entradas a sí mismo
+    // (ver ownerUpdate), así que esta prueba no se puede falsificar.
     function addsSelfAsAcceptedFriend(userId) {
       return addsSelfToList('friends')
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.friendRequests.hasAny([userId]);
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('friendRequests', []).hasAny([userId]);
     }
 
     function mutualFriend(otherId) {
       return signedIn()
-        && otherId in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.friends
-        && request.auth.uid in get(/databases/$(database)/documents/users/$(otherId)).data.friends;
+        && otherId in get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('friends', [])
+        && request.auth.uid in get(/databases/$(database)/documents/users/$(otherId)).data.get('friends', []);
+    }
+
+    // El dueño edita su perfil. Sus solicitudes pendientes solo pueden
+    // disminuir (aceptar o rechazar) y el email heredado solo puede borrarse.
+    function ownerUpdate(userId) {
+      return owns(userId)
+        && onlyChanges([
+          'name', 'nameLower', 'searchPrefixes', 'avatar', 'updatedAt',
+          'notificationToken', 'notificationsEnabled', 'friends', 'friendRequests', 'email'
+        ])
+        && resource.data.get('friendRequests', []).hasAll(request.resource.data.get('friendRequests', []))
+        && (!('email' in request.resource.data.diff(resource.data).affectedKeys()) || !('email' in request.resource.data))
+        && optionalShortText(request.resource.data, 'name', 30);
     }
 
     function validPublicProfile(userId) {
@@ -46,14 +81,16 @@ service cloud.firestore {
           'id', 'name', 'nameLower', 'searchPrefixes', 'avatar', 'updatedAt'
         ])
         && request.resource.data.id == userId
-        && request.resource.data.name is string
+        && shortText(request.resource.data.name, 30)
         && request.resource.data.nameLower is string
-        && request.resource.data.searchPrefixes is list;
+        && request.resource.data.searchPrefixes is list
+        && request.resource.data.searchPrefixes.size() <= 300
+        && optionalShortText(request.resource.data, 'avatar', 64);
     }
 
-    // El documento completo sigue siendo privado. Dos amigos mutuos pueden
-    // obtenerlo individualmente para migrar amistades anteriores, pero nunca
-    // se permiten consultas/listados sobre la colección users.
+    // El documento completo es privado. Dos amigos mutuos pueden obtenerlo
+    // individualmente (compatibilidad con perfiles anteriores a publicProfiles),
+    // pero nunca se permiten listados sobre la colección users.
     match /users/{userId} {
       allow get: if owns(userId) || (signedIn() && mutualFriend(userId));
       allow list: if false;
@@ -62,48 +99,65 @@ service cloud.firestore {
         && request.resource.data.friends is list
         && request.resource.data.friendRequests is list
         && request.resource.data.friends.size() == 0
-        && request.resource.data.friendRequests.size() == 0;
-      allow update: if (
-          owns(userId) && onlyChanges([
-            'name', 'nameLower', 'searchPrefixes', 'avatar', 'updatedAt',
-            'notificationToken', 'notificationsEnabled', 'friends', 'friendRequests'
-          ])
-        )
-        || addsSelfToList('friendRequests')
-        || addsSelfAsAcceptedFriend(userId)
-        || removesSelfFromList('friends');
+        && request.resource.data.friendRequests.size() == 0
+        && optionalShortText(request.resource.data, 'name', 30);
+      allow update: if ownerUpdate(userId)
+        || (userId != request.auth.uid && addsSelfToList('friendRequests'))
+        || (userId != request.auth.uid && addsSelfAsAcceptedFriend(userId))
+        || (userId != request.auth.uid && removesSelfFromList('friends'));
       allow delete: if owns(userId);
     }
 
-    // Proyección buscable sin correo ni listas sociales. Cada cuenta mantiene
-    // únicamente su propia ficha, por lo que no necesita Cloud Functions.
+    // Proyección buscable sin correo ni listas sociales.
     match /publicProfiles/{userId} {
       allow read: if signedIn();
       allow create, update: if owns(userId) && validPublicProfile(userId);
       allow delete: if owns(userId);
     }
 
-    // Clasificación global sin Cloud Functions (plan Spark): cada cuenta
-    // registrada escribe únicamente su propio documento, con forma validada.
+    // Clasificación global sin Cloud Functions: cada cuenta registrada escribe
+    // su propio documento. No es a prueba de trampas, pero la puntuación debe
+    // ser coherente, las partidas suben de una en una y hay un intervalo
+    // mínimo entre escrituras.
     function validLeaderboardBucket(b) {
       return b.keys().hasOnly(['periodKey', 'gamesPlayed', 'wins', 'winRate', 'currentStreak', 'bestStreak', 'score'])
-        && b.periodKey is string
+        && b.periodKey is string && b.periodKey.size() <= 16
         && b.gamesPlayed is int && b.gamesPlayed > 0
         && b.wins is int && b.wins >= 0 && b.wins <= b.gamesPlayed
-        && b.winRate is int
-        && b.currentStreak is int && b.bestStreak is int
-        && b.score is number;
+        && b.winRate is int && b.winRate >= 0 && b.winRate <= 100
+        && b.currentStreak is int && b.currentStreak >= 0 && b.currentStreak <= b.gamesPlayed
+        && b.bestStreak is int && b.bestStreak >= b.currentStreak && b.bestStreak <= b.gamesPlayed
+        && b.score == b.wins * 100 + b.bestStreak * 10;
+    }
+
+    function leaderboardAdvancesByOneGame() {
+      return resource == null
+        ? request.resource.data.allTime.gamesPlayed == 1
+        : (!('allTime' in resource.data)
+            || !('gamesPlayed' in resource.data.allTime)
+            || request.resource.data.allTime.gamesPlayed == resource.data.allTime.gamesPlayed + 1);
+    }
+
+    function leaderboardNotTooFrequent() {
+      return resource == null
+        || !('updatedAt' in resource.data)
+        || !(resource.data.updatedAt is timestamp)
+        || request.time > resource.data.updatedAt + duration.value(15, 's');
     }
 
     match /leaderboard/{userId} {
       allow read: if true;
-      allow create, update: if owns(userId)
+      allow create, update: if owns(userId) && registered()
         && request.resource.data.keys().hasOnly(['id', 'name', 'avatar', 'updatedAt', 'allTime', 'weekly', 'monthly'])
         && request.resource.data.id == userId
-        && request.resource.data.name is string
+        && shortText(request.resource.data.name, 30)
+        && optionalShortText(request.resource.data, 'avatar', 64)
+        && request.resource.data.updatedAt == request.time
         && validLeaderboardBucket(request.resource.data.allTime)
         && validLeaderboardBucket(request.resource.data.weekly)
-        && validLeaderboardBucket(request.resource.data.monthly);
+        && validLeaderboardBucket(request.resource.data.monthly)
+        && leaderboardAdvancesByOneGame()
+        && leaderboardNotTooFrequent();
       allow delete: if false;
     }
 
@@ -120,10 +174,16 @@ service cloud.firestore {
       allow read: if signedIn()
         && (resource.data.toUserId == request.auth.uid || resource.data.fromUserId == request.auth.uid);
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'id', 'fromUserId', 'fromUserName', 'toUserId', 'gameId', 'gameMode', 'status', 'createdAt', 'expiresAt'
+        ])
         && request.resource.data.fromUserId == request.auth.uid
         && request.resource.data.toUserId is string
+        && request.resource.data.toUserId != request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.gameMode in ['realtime', 'turnbased']
+        && optionalShortText(request.resource.data, 'fromUserName', 30)
+        && optionalShortText(request.resource.data, 'gameId', 40)
         && mutualFriend(request.resource.data.toUserId);
       allow update: if signedIn()
         && resource.data.toUserId == request.auth.uid
@@ -132,12 +192,16 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // El modo por turnos continúa reservado al backend autoritativo opcional.
+    // El modo por turnos está reservado al backend (Cloud Functions). El
+    // documento público nunca contiene mazo ni manos: viven en subcolecciones.
     match /turnBasedGames/{gameId} {
-      allow read: if signedIn()
+      allow get: if signedIn()
         && request.auth.uid in resource.data.playerIds
         && resource.data.deck.size() == 0
         && resource.data.playerHands.size() == 0;
+      // Una consulta no puede demostrar el tamaño del mazo, así que el listado
+      // solo exige ser jugador (el servidor siempre escribe deck: []).
+      allow list: if signedIn() && request.auth.uid in resource.data.playerIds;
       allow write: if false;
 
       match /hands/{playerId} {
@@ -151,9 +215,23 @@ service cloud.firestore {
       }
     }
 
-    // Partida en tiempo real compatible con Spark. La sala solo es visible
-    // antes de empezar o para sus participantes. Un usuario nuevo únicamente
-    // puede añadirse a una sala que todavía está en el lobby.
+    // Partida en tiempo real compatible con Spark («entre amigos»). La sala es
+    // visible antes de empezar o para sus participantes. Un usuario nuevo solo
+    // puede añadirse a sí mismo al final de una sala en el lobby, sin tocar a
+    // los jugadores que ya estaban.
+    function joinsLobby() {
+      return resource.data.phase == 'LOBBY'
+        && !(request.auth.uid in resource.data.participantAuthIds)
+        && onlyChanges(['players', 'participantAuthIds', 'message', 'updatedAt'])
+        && request.resource.data.participantAuthIds.size() == resource.data.participantAuthIds.size() + 1
+        && request.resource.data.participantAuthIds.toSet() == resource.data.participantAuthIds.toSet().union([request.auth.uid].toSet())
+        && request.resource.data.players.size() == resource.data.players.size() + 1
+        && request.resource.data.players.size() <= 6
+        && request.resource.data.players[0:resource.data.players.size()] == resource.data.players
+        && request.resource.data.players[resource.data.players.size()].id == request.auth.uid
+        && optionalShortText(request.resource.data.players[resource.data.players.size()], 'name', 30);
+    }
+
     match /realtimeGames/{gameId} {
       allow get: if signedIn()
         && (
@@ -163,18 +241,12 @@ service cloud.firestore {
         );
       allow list: if false;
       allow create: if signedIn()
-        && request.auth.uid in request.resource.data.participantAuthIds
-        && request.resource.data.createdBy == request.auth.uid;
+        && request.resource.data.participantAuthIds == [request.auth.uid]
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.hostId == request.auth.uid;
       allow update: if signedIn() && (
         request.auth.uid in resource.data.participantAuthIds
-        || (
-          resource.data.phase == 'LOBBY'
-          && request.auth.uid in request.resource.data.participantAuthIds
-          && request.resource.data.participantAuthIds.hasAll(resource.data.participantAuthIds)
-          && request.resource.data.participantAuthIds.size() == resource.data.participantAuthIds.size() + 1
-          && request.resource.data.players.size() == resource.data.players.size() + 1
-          && onlyChanges(['players', 'participantAuthIds', 'message', 'updatedAt'])
-        )
+        || joinsLobby()
       );
       allow delete: if signedIn() && resource.data.createdBy == request.auth.uid;
 

@@ -1,9 +1,12 @@
 #include "game.hpp"
 #include "persistence.hpp"
+#include "ui_state.hpp"
 
 #include <cassert>
 #include <cstdio>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <sstream>
 
 namespace {
@@ -142,6 +145,103 @@ void testPersistentFiles() {
     std::remove(statsPath.c_str());
 }
 
+void testSettingsPersistenceIsIndependentAndSafe() {
+    const std::string settingsPath = "/tmp/jwtl-switch-settings-test.sav";
+    const std::string invalidPath = "/tmp/jwtl-switch-settings-invalid-test.sav";
+    const std::string truncatedPath = "/tmp/jwtl-switch-settings-truncated-test.sav";
+    const std::string outOfRangePath = "/tmp/jwtl-switch-settings-range-test.sav";
+    std::remove(settingsPath.c_str());
+    std::remove(invalidPath.c_str());
+    std::remove(truncatedPath.c_str());
+    std::remove(outOfRangePath.c_str());
+
+    jwtl::UserSettings defaults;
+    assert(defaults.volume == 7 && !defaults.largeText && !defaults.reduceMotion);
+    jwtl::UserSettings changed{0, true, true};
+    assert(jwtl::saveSettingsFile(settingsPath, changed));
+    assert(jwtl::saveSettingsFile(settingsPath, jwtl::UserSettings{8, false, true}));
+    jwtl::UserSettings restored;
+    assert(jwtl::loadSettingsFile(settingsPath, restored));
+    assert(restored.volume == 8 && !restored.largeText && restored.reduceMotion);
+
+    {
+        std::ifstream saved(settingsPath);
+        std::ofstream backup(settingsPath + ".bak");
+        backup << saved.rdbuf();
+    }
+    {
+        std::ofstream corrupt(settingsPath, std::ios::trunc);
+        corrupt << "truncated";
+    }
+    jwtl::UserSettings recovered;
+    assert(jwtl::loadSettingsFile(settingsPath, recovered));
+    assert(recovered.volume == 8 && !recovered.largeText && recovered.reduceMotion);
+    assert(jwtl::saveSettingsFile(settingsPath, recovered));
+
+    jwtl::Game original;
+    assert(original.start(jwtl::GameMode::Ai, "complete", 2, jwtl::AIDifficulty::Normal, 91));
+    assert(jwtl::saveGameFile("/tmp/jwtl-settings-isolation-game.sav", original));
+    assert(jwtl::loadSettingsFile(settingsPath, restored));
+    jwtl::Game untouched;
+    assert(jwtl::loadGameFile("/tmp/jwtl-settings-isolation-game.sav", untouched));
+    assert(untouched.timeline() == original.timeline());
+
+    {
+        std::ofstream corrupt(invalidPath);
+        corrupt << "JWTL_SETTINGS_V1\n5 2 0\n";
+    }
+    {
+        std::ofstream corrupt(truncatedPath);
+        corrupt << "JWTL_SETTINGS_V1\n5 1\n";
+    }
+    {
+        std::ofstream corrupt(outOfRangePath);
+        corrupt << "JWTL_SETTINGS_V1\n99 0 1\n";
+    }
+    jwtl::UserSettings preserved{4, false, true};
+    assert(!jwtl::loadSettingsFile(invalidPath, preserved));
+    assert(preserved.volume == 4 && !preserved.largeText && preserved.reduceMotion);
+    assert(!jwtl::loadSettingsFile(truncatedPath, preserved));
+    assert(preserved.volume == 4 && !preserved.largeText && preserved.reduceMotion);
+    assert(!jwtl::loadSettingsFile(outOfRangePath, preserved));
+    assert(preserved.volume == 4 && !preserved.largeText && preserved.reduceMotion);
+    std::ifstream settingsBefore(settingsPath);
+    const std::string savedBefore((std::istreambuf_iterator<char>(settingsBefore)), {});
+    assert(!jwtl::saveSettingsFile(settingsPath, jwtl::UserSettings{11, false, false}));
+    std::ifstream settingsAfter(settingsPath);
+    const std::string savedAfter((std::istreambuf_iterator<char>(settingsAfter)), {});
+    assert(savedAfter == savedBefore);
+
+    std::remove(settingsPath.c_str());
+    std::remove((settingsPath + ".bak").c_str());
+    std::remove((settingsPath + ".bak.prev").c_str());
+    std::remove(invalidPath.c_str());
+    std::remove(truncatedPath.c_str());
+    std::remove(outOfRangePath.c_str());
+    jwtl::deleteGameFile("/tmp/jwtl-settings-isolation-game.sav");
+}
+
+void testUiNavigationAndTutorialTransitions() {
+    assert(jwtl::ui::boundedCollectionIndex(0, -1, 4) == 0);
+    assert(jwtl::ui::boundedCollectionIndex(3, 1, 4) == 3);
+    assert(jwtl::ui::boundedCollectionIndex(2, -5, 4) == 0);
+    assert(jwtl::ui::boundedCollectionIndex(1, 5, 4) == 3);
+    assert(jwtl::ui::boundedCollectionIndex(0, 1, 0) == -1);
+
+    using jwtl::ui::TutorialAction;
+    using jwtl::ui::TutorialStep;
+    assert(jwtl::ui::advanceTutorial(TutorialStep::ChooseCard, TutorialAction::PlaceCorrectly)
+        == TutorialStep::ChooseCard);
+    assert(jwtl::ui::advanceTutorial(TutorialStep::ChooseCard, TutorialAction::SelectCard)
+        == TutorialStep::PlaceCard);
+    assert(jwtl::ui::advanceTutorial(TutorialStep::PlaceCard, TutorialAction::InspectTimeline)
+        == TutorialStep::PlaceCard);
+    assert(jwtl::ui::advanceTutorial(TutorialStep::PlaceCard, TutorialAction::PlaceCorrectly)
+        == TutorialStep::InspectTimeline);
+    assert(jwtl::ui::advanceTutorial(TutorialStep::InspectTimeline, TutorialAction::InspectTimeline)
+        == TutorialStep::Complete);
+}
+
 }  // namespace
 
 int main() {
@@ -152,6 +252,8 @@ int main() {
     testExpertAiChoosesValidMove();
     testSaveRoundTrip();
     testPersistentFiles();
+    testSettingsPersistenceIsIndependentAndSafe();
+    testUiNavigationAndTutorialTransitions();
     std::cout << "JW Timeline Switch core tests: OK\n";
     return 0;
 }

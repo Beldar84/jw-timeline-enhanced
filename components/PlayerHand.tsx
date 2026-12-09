@@ -57,7 +57,7 @@ const PlayerHand: React.FC<PlayerHandProps> = ({
   placementMode = false, disabled = false, hidingCardId, highlightedCardId,
   isStudyMode = false,
 }) => {
-  const cardRefs = useRef(new Map<number, React.RefObject<HTMLDivElement>>());
+  const cardRefs = useRef(new Map<number, React.RefObject<HTMLDivElement | null>>());
   const hovered = useRef<number | null>(null);
   const [, force] = React.useReducer(x => x + 1, 0);
   const [expandedId, setExpandedId] = React.useState<number | null>(null);

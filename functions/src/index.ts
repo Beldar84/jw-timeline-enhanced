@@ -801,7 +801,11 @@ export const sendGameInvitation = onCall(callableOptions, async request => {
     ]);
     if (!userSnapshot.exists || !friendSnapshot.exists) throw new HttpsError('not-found', 'El jugador no existe.');
     const user = userSnapshot.data() || {};
-    if (!Array.isArray(user.friends) || !user.friends.includes(friendId)) {
+    const friend = friendSnapshot.data() || {};
+    if (
+      !Array.isArray(user.friends) || !user.friends.includes(friendId)
+      || !Array.isArray(friend.friends) || !friend.friends.includes(uid)
+    ) {
       throw new HttpsError('permission-denied', 'Solo puedes invitar a un amigo.');
     }
     if (!gameSnapshot.exists) throw new HttpsError('not-found', 'La sala no existe.');
@@ -844,8 +848,14 @@ export const createTurnBasedGame = onCall(callableOptions, async request => {
   ]);
   if (!creatorUser.exists) throw new HttpsError('failed-precondition', 'No existe tu perfil de jugador.');
   if (!opponentUser.exists) throw new HttpsError('not-found', 'El oponente no existe.');
-  const friends = creatorUser.data()?.friends;
-  if (!Array.isArray(friends) || !friends.includes(opponentId)) {
+  // La amistad debe ser mutua: cada usuario controla su propia lista, así que
+  // comprobar solo la del creador permitiría retar a cualquiera.
+  const creatorFriends = creatorUser.data()?.friends;
+  const opponentFriends = opponentUser.data()?.friends;
+  if (
+    !Array.isArray(creatorFriends) || !creatorFriends.includes(opponentId)
+    || !Array.isArray(opponentFriends) || !opponentFriends.includes(uid)
+  ) {
     throw new HttpsError('permission-denied', 'Solo puedes desafiar a un amigo.');
   }
 

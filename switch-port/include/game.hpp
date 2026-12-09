@@ -46,6 +46,20 @@ struct PlacementResult {
     int nextPlayerIndex = -1;
 };
 
+// Public projection for one console. The rival hand and draw order are never represented here.
+struct NetworkView {
+    std::uint32_t revision = 0;
+    int owner = 0;
+    int current = 0;
+    int winner = -1;
+    int drawCount = 0;
+    int handCounts[2]{};
+    std::string names[2];
+    std::vector<int> ownHand;
+    std::vector<int> timeline;
+    std::vector<int> discard;
+};
+
 class Game {
 public:
     bool start(
@@ -62,6 +76,8 @@ public:
     std::optional<AiMove> chooseAiMove();
     PlacementResult playAiTurn();
     bool setPlayerName(int playerIndex, const std::string& name);
+    NetworkView viewForPlayer(int owner, std::uint32_t revision) const;
+    bool applyNetworkView(const NetworkView& view);
 
     bool save(std::ostream& output) const;
     bool load(std::istream& input);

@@ -17,8 +17,8 @@ interface TutorialStep {
   visual?: TutorialVisual;
 }
 
-const PLACEMENT_TUTORIAL_IMAGE = '/images/tutorial/como-colocar-carta.jpg';
-const RESULT_TUTORIAL_IMAGE = '/images/tutorial/resultados-colocacion.jpg';
+const PLACEMENT_TUTORIAL_IMAGE = '/images/tutorial/como-colocar-carta.webp';
+const RESULT_TUTORIAL_IMAGE = '/images/tutorial/resultados-colocacion.webp';
 
 const TUTORIAL_STEPS: readonly TutorialStep[] = [
   {
@@ -148,7 +148,11 @@ const Tutorial: React.FC<TutorialProps> = ({ onComplete, onSkip }) => {
   };
 
   const finish = (callback: () => void) => {
-    localStorage.setItem('jw_timeline_tutorial_completed', 'true');
+    try {
+      localStorage.setItem('jw_timeline_tutorial_completed', 'true');
+    } catch {
+      // Navegación privada o almacenamiento lleno: el tutorial volverá a ofrecerse.
+    }
     callback();
   };
 

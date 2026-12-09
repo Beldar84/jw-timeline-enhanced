@@ -1,6 +1,8 @@
 #include "card_data.hpp"
 #include "game.hpp"
 #include "persistence.hpp"
+#include "ui_state.hpp"
+#include "ldn_wireless.hpp"
 
 #include <SDL.h>
 #include <SDL_image.h>
@@ -8,12 +10,14 @@
 #include <switch.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
 #include <map>
+#include <memory>
 #include <string>
 #include <sys/stat.h>
 #include <unordered_map>
@@ -30,6 +34,7 @@ constexpr const char* kDisplayFontPath = "romfs:/switch/Cinzel.ttf";
 constexpr const char* kSaveDirectory = "sdmc:/switch/JW-Timeline";
 constexpr const char* kGameSavePath = "sdmc:/switch/JW-Timeline/game.sav";
 constexpr const char* kStatsSavePath = "sdmc:/switch/JW-Timeline/stats.sav";
+constexpr const char* kSettingsSavePath = "sdmc:/switch/JW-Timeline/settings.sav";
 constexpr double kPi = 3.14159265358979323846;
 
 constexpr SDL_Color kBackground{23, 16, 8, 255};
@@ -60,20 +65,26 @@ enum class Screen {
     PassTurn,
     Pause,
     Stats,
+    Settings,
     GameOver,
+    Wireless,
 };
 
 enum class MenuAction {
     Continue,
     Ai,
     Local,
+    Wireless,
     Study,
     Stats,
+    Tutorial,
+    Settings,
     Exit,
 };
 
 enum class InspectionArea {
     None,
+    Hand,
     Timeline,
     Discard,
 };
@@ -92,8 +103,10 @@ enum class HitKind {
     TimelineSlot,
     PauseButton,
     PauseItem,
+    SettingsItem,
     GameOverItem,
     Back,
+    WirelessItem,
 };
 
 struct MenuEntry {
@@ -113,6 +126,76 @@ struct TextureInfo {
     int height = 0;
     std::uint64_t lastUse = 0;
 };
+
+struct CardFlight {
+    int cardId = 0;
+    SDL_Rect from{};
+    SDL_Rect to{};
+    std::uint32_t beginsAt = 0;
+    std::uint32_t duration = 330;
+    bool faceDown = false;
+};
+
+struct CardHighlight {
+    int cardId = 0;
+    bool pending = true;
+    bool started = false;
+    std::uint32_t elapsed = 0;
+};
+
+SDL_Rect zoomPreviousRect() { return SDL_Rect{275, 570, 72, 46}; }
+SDL_Rect zoomNextRect() { return SDL_Rect{933, 570, 72, 46}; }
+
+SDL_Rect handCardRect(int handCount, int index, bool selected) {
+    constexpr int handWidth = 148;
+    constexpr int handHeight = 224;
+    const int handStep = handCount <= 4 ? 116 : std::max(84, 620 / std::max(1, handCount - 1));
+    const int totalHandWidth = handCount == 0 ? 0 : handWidth + std::max(0, handCount - 1) * handStep;
+    const int handStartX = (kScreenWidth - totalHandWidth) / 2;
+    constexpr int handBottom = 657;
+    if (selected) {
+        constexpr int selectedWidth = 176;
+        constexpr int selectedHeight = 266;
+        const int centerX = handStartX + index * handStep + handWidth / 2;
+        return SDL_Rect{centerX - selectedWidth / 2, handBottom - selectedHeight, selectedWidth, selectedHeight};
+    }
+    const double offset = index - (handCount - 1) * 0.5;
+    const int yOffset = static_cast<int>(std::round(std::abs(offset) * 8.0));
+    return SDL_Rect{handStartX + index * handStep, handBottom - handHeight + yOffset, handWidth, handHeight};
+}
+
+SDL_Rect timelineCardRect(int timelineSize, int timelineIndex, int center) {
+    constexpr int maxVisible = 5;
+    constexpr int cardWidth = 132;
+    constexpr int cardHeight = 200;
+    constexpr int slotWidth = 54;
+    constexpr int timelineY = 104;
+    const int safeCenter = timelineSize == 0 ? 0 : std::max(0, std::min(timelineSize - 1, center));
+    const int maximumFirst = std::max(0, timelineSize - maxVisible);
+    const int first = std::max(0, std::min(maximumFirst, safeCenter - maxVisible / 2));
+    const int last = std::min(timelineSize, first + maxVisible);
+    const int visibleCards = last - first;
+    const int totalWidth = visibleCards * cardWidth + (visibleCards + 1) * slotWidth;
+    const int startX = (kScreenWidth - totalWidth) / 2;
+    if (timelineIndex < first || timelineIndex >= last) return SDL_Rect{574, timelineY, cardWidth, cardHeight};
+    return SDL_Rect{startX + slotWidth + (timelineIndex - first) * (slotWidth + cardWidth),
+        timelineY, cardWidth, cardHeight};
+}
+
+SDL_Rect timelineSlotRect(int timelineSize, int timelineIndex, int center) {
+    constexpr int maxVisible = 5;
+    constexpr int cardWidth = 132;
+    constexpr int slotWidth = 54;
+    constexpr int timelineY = 104;
+    const int safeCenter = timelineSize == 0 ? 0 : std::max(0, std::min(timelineSize - 1, center));
+    const int maximumFirst = std::max(0, timelineSize - maxVisible);
+    const int first = std::max(0, std::min(maximumFirst, safeCenter - maxVisible / 2));
+    const int visibleCards = std::min(timelineSize, first + maxVisible) - first;
+    const int totalWidth = visibleCards * cardWidth + (visibleCards + 1) * slotWidth;
+    const int startX = (kScreenWidth - totalWidth) / 2;
+    const int x = startX + (timelineIndex - first) * (cardWidth + slotWidth);
+    return SDL_Rect{x, timelineY, slotWidth, 200};
+}
 
 bool contains(const SDL_Rect& rect, int x, int y) {
     return x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h;
@@ -189,6 +272,7 @@ public:
         tone(880.0, 125, 0.18);
     }
     void incorrect() { tone(180.0, 210, 0.20); }
+    void setVolume(int volume) { volume_ = std::max(0, std::min(10, volume)) / 10.0; }
 
     void shutdown() {
         if (device_ != 0) {
@@ -209,7 +293,7 @@ private:
             const double envelope = std::min(1.0, position * 14.0) * (1.0 - position);
             const double phase = 2.0 * kPi * frequency * frame / actual_.freq;
             const auto sample = static_cast<std::int16_t>(
-                std::sin(phase) * envelope * volume * 32767.0
+                std::sin(phase) * envelope * volume * volume_ * 32767.0
             );
             samples[static_cast<std::size_t>(frame) * 2] = sample;
             samples[static_cast<std::size_t>(frame) * 2 + 1] = sample;
@@ -222,6 +306,7 @@ private:
 
     SDL_AudioDeviceID device_ = 0;
     SDL_AudioSpec actual_{};
+    double volume_ = 0.7;
 };
 
 class App {
@@ -278,6 +363,7 @@ private:
         bool selected,
         bool disabled = false
     );
+    void drawHighlight(const SDL_Rect& rect);
     void drawImage(const std::string& path, const SDL_Rect& rect, Uint8 alpha = 255);
     void drawImageRotated(
         const std::string& path,
@@ -303,9 +389,16 @@ private:
     void renderPassTurn();
     void renderPause();
     void renderStats();
+    void renderSettings();
     void renderGameOver();
+    void renderWireless();
     void renderFeedback();
     void renderZoom();
+    void renderTutorialGuide();
+    void renderCardFlights();
+    void updateCardHighlights(std::uint32_t now);
+    bool cardHighlighted(const std::vector<CardHighlight>& highlights, int cardId) const;
+    bool cardFlightInProgress(int cardId) const;
 
     u64 stickNavigationButtons();
     void handleButtons(u64 down);
@@ -319,12 +412,23 @@ private:
     void resumeSavedGame();
     void resetGameSelection();
     void attemptPlacement();
-    void processPlacement(const jwtl::PlacementResult& result);
+    void processPlacement(const jwtl::PlacementResult& result, const SDL_Rect& sourceRect);
     void updateTimedState();
     void finishCompletedGame();
     void scheduleAiIfNeeded();
     void returnToMenu();
     void beginRematch();
+    void saveSettings();
+    void changeSetting(int direction);
+    void moveZoom(int direction);
+    void startTutorial();
+    void exitTutorial();
+    void startWirelessHost();
+    void startWirelessSearch();
+    void pollWireless();
+    void startWirelessGame();
+    void leaveWireless();
+    bool networkCanPlay() const;
 
     std::vector<MenuEntry> menuEntries() const;
     int setupLastFocus() const;
@@ -349,6 +453,8 @@ private:
 
     Screen screen_ = Screen::Menu;
     Screen screenBeforePause_ = Screen::Game;
+    Screen settingsReturnScreen_ = Screen::Menu;
+    int settingsFocus_ = 0;
     int menuIndex_ = 0;
     int deckIndex_ = 0;
     int setupFocus_ = 0;
@@ -361,7 +467,33 @@ private:
     };
 
     jwtl::Game game_;
+    jwtl::net::LdnWireless wireless_;
+    std::unique_ptr<jwtl::net::Authority> authority_;
+    bool networkGame_ = false;
+    bool networkPending_ = false;
+    bool networkHelloSent_ = false;
+    int networkOwner_ = 0;
+    int networkDrawCount_ = 0;
+    int networkHandCounts_[2]{};
+    int wirelessFocus_ = 0;
+    int wirelessRoomIndex_ = 0;
+    std::uint32_t networkRevision_ = 0;
+    std::uint32_t networkWaitSince_ = 0;
+    std::string networkGuestName_;
+    std::string wirelessMessage_;
+    jwtl::net::PublicEvent networkEvent_{};
+    bool networkEventPending_ = false;
+    std::vector<jwtl::net::Frame> deferredWirelessFrames_;
     jwtl::PersistentStats stats_;
+    jwtl::UserSettings settings_;
+    bool settingsSaveFailed_ = false;
+    bool tutorialActive_ = false;
+    jwtl::ui::TutorialStep tutorialStep_ = jwtl::ui::TutorialStep::ChooseCard;
+    bool tutorialWrongSlot_ = false;
+    std::vector<CardFlight> cardFlights_;
+    std::vector<CardHighlight> timelineHighlights_;
+    std::array<std::vector<CardHighlight>, 6> handHighlights_;
+    std::uint32_t highlightLastTick_ = 0;
     bool hasSavedGame_ = false;
     bool resultRecorded_ = false;
     int selectedHandIndex_ = 0;
@@ -370,6 +502,9 @@ private:
     InspectionArea inspectionArea_ = InspectionArea::None;
     int inspectionIndex_ = 0;
     int zoomCardId_ = 0;
+    InspectionArea zoomOrigin_ = InspectionArea::None;
+    int zoomIndex_ = 0;
+    int zoomPlayerIndex_ = -1;
     bool zoomRevealYear_ = false;
     int timelineCenter_ = 0;
     std::uint32_t feedbackUntil_ = 0;
@@ -390,6 +525,7 @@ bool App::initialize() {
         mkdir("sdmc:/switch", 0777);
         mkdir(kSaveDirectory, 0777);
         jwtl::loadStatsFile(kStatsSavePath, stats_);
+        jwtl::loadSettingsFile(kSettingsSavePath, settings_);
         hasSavedGame_ = jwtl::fileExists(kGameSavePath);
     }
 
@@ -425,11 +561,20 @@ bool App::initialize() {
     }
     SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
     audio_.initialize();
+    audio_.setVolume(settings_.volume);
 
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&pad_);
     hidInitializeTouchScreen();
     return true;
+}
+
+void App::drawHighlight(const SDL_Rect& rect) {
+    SDL_SetRenderDrawColor(renderer_, kGoldBright.r, kGoldBright.g, kGoldBright.b, 255);
+    SDL_Rect outer{rect.x - 5, rect.y - 5, rect.w + 10, rect.h + 10};
+    SDL_Rect inner{rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4};
+    SDL_RenderDrawRect(renderer_, &outer);
+    SDL_RenderDrawRect(renderer_, &inner);
 }
 
 void App::run() {
@@ -454,6 +599,7 @@ void App::run() {
         }
 
         updateTimedState();
+        pollWireless();
         render();
         SDL_RenderPresent(renderer_);
     }
@@ -462,6 +608,7 @@ void App::run() {
 void App::shutdown() {
     if (
         sdMounted_
+        && !tutorialActive_ && !networkGame_
         && (screen_ == Screen::Game || screen_ == Screen::PassTurn || screen_ == Screen::Pause)
         && !game_.isGameOver()
     ) {
@@ -487,6 +634,7 @@ void App::shutdown() {
     TTF_Quit();
     IMG_Quit();
     SDL_Quit();
+    wireless_.cancel();
     if (romfsReady_) romfsExit();
 }
 
@@ -664,7 +812,8 @@ void App::drawText(
     int wrapWidth,
     FontFace face
 ) {
-    TextureInfo* texture = textTexture(value, size, color, wrapWidth, face);
+    const int effectiveSize = settings_.largeText && size <= 24 ? size + 2 : size;
+    TextureInfo* texture = textTexture(value, effectiveSize, color, wrapWidth, face);
     if (!texture) {
         return;
     }
@@ -866,7 +1015,9 @@ void App::drawCard(
     );
     SDL_RenderDrawRect(renderer_, &rect);
     if (selected) {
-        const double pulse = (std::sin(SDL_GetTicks() / 210.0) + 1.0) * 0.5;
+        const double pulse = settings_.reduceMotion
+            ? 0.0
+            : (std::sin(SDL_GetTicks() / 210.0) + 1.0) * 0.5;
         SDL_SetRenderDrawColor(
             renderer_,
             kGoldBright.r,
@@ -914,13 +1065,17 @@ void App::render() {
         case Screen::PassTurn: renderPassTurn(); break;
         case Screen::Pause: renderPause(); break;
         case Screen::Stats: renderStats(); break;
+        case Screen::Settings: renderSettings(); break;
         case Screen::GameOver: renderGameOver(); break;
+        case Screen::Wireless: renderWireless(); break;
     }
+    if (screen_ == Screen::Game && tutorialActive_) renderTutorialGuide();
     if (zoomCardId_ != 0) {
         renderZoom();
     } else if (feedbackUntil_ != 0) {
         renderFeedback();
     }
+    renderCardFlights();
 }
 
 std::vector<MenuEntry> App::menuEntries() const {
@@ -928,8 +1083,11 @@ std::vector<MenuEntry> App::menuEntries() const {
     if (hasSavedGame_) entries.push_back({"CONTINUAR PARTIDA", MenuAction::Continue});
     entries.push_back({"JUGAR CONTRA LA IA", MenuAction::Ai});
     entries.push_back({"PARTIDA LOCAL", MenuAction::Local});
+    entries.push_back({"INALÁMBRICO LOCAL", MenuAction::Wireless});
     entries.push_back({"MODO ESTUDIO", MenuAction::Study});
     entries.push_back({"ESTADISTICAS", MenuAction::Stats});
+    entries.push_back({"TUTORIAL INTERACTIVO", MenuAction::Tutorial});
+    entries.push_back({"AJUSTES", MenuAction::Settings});
     entries.push_back({"SALIR", MenuAction::Exit});
     return entries;
 }
@@ -965,7 +1123,9 @@ void App::renderMenu() {
     );
 
     const auto entries = menuEntries();
-    constexpr int rowHeight = 72;
+    const int rowHeight = std::min(72, (panel.y + panel.h - 28 - (panel.y + 118))
+        / static_cast<int>(entries.size()));
+    const bool compactRows = rowHeight < 65;
     int y = panel.y + 118;
     for (std::size_t index = 0; index < entries.size(); ++index) {
         const SDL_Rect rect{panel.x + 24, y, panel.w - 48, rowHeight};
@@ -983,36 +1143,39 @@ void App::renderMenu() {
             case MenuAction::Continue: description = "Retoma la última partida guardada"; break;
             case MenuAction::Ai: description = "Cuatro niveles de dificultad"; break;
             case MenuAction::Local: description = "De 2 a 6 jugadores en esta consola"; break;
+            case MenuAction::Wireless: description = "Dos Switch directamente, sin router ni Internet"; break;
             case MenuAction::Study: description = "Fechas visibles y sin penalización"; break;
             case MenuAction::Stats: description = "Progreso y precisión en esta Switch"; break;
+            case MenuAction::Tutorial: description = "Práctica guiada sin guardar datos"; break;
+            case MenuAction::Settings: description = "Volumen, texto y animaciones"; break;
             case MenuAction::Exit: description = "Cerrar JW Timeline"; break;
         }
         drawText(
             entries[index].label,
-            18,
+            compactRows ? 16 : 18,
             selected ? SDL_Color{92, 68, 29, 255} : kInk,
             rect.x + 24,
-            rect.y + 13,
+            rect.y + (compactRows ? 6 : 13),
             0,
             0,
             FontFace::Display
         );
         drawText(
             description,
-            18,
+            compactRows ? 14 : 18,
             SDL_Color{126, 104, 67, 255},
             rect.x + 24,
-            rect.y + 42,
+            rect.y + (compactRows ? 31 : 42),
             0,
             0,
             FontFace::Body
         );
         drawText(
             selected ? "›" : "·",
-            selected ? 34 : 24,
+            selected ? 30 : 24,
             selected ? kGoldSoft : SDL_Color{169, 148, 105, 255},
             rect.x + rect.w - 26,
-            rect.y + 17,
+            rect.y + (compactRows ? 9 : 17),
             1,
             0,
             FontFace::Body
@@ -1031,6 +1194,58 @@ void App::renderMenu() {
         y += rowHeight;
     }
     drawFooter("↑/↓ Elegir     A Confirmar     + Salir");
+}
+
+void App::renderWireless() {
+    drawText("INALÁMBRICO LOCAL", 36, kCream, kScreenWidth / 2, 55, 1, 0, FontFace::Display);
+    drawText("Dos Switch · conexión directa LDN · sin router ni Internet", 21, kMuted,
+        kScreenWidth / 2, 104, 1, 0, FontFace::Italic);
+    const SDL_Rect panel{230, 155, 820, 455};
+    drawParchmentPanel(panel);
+    const auto state = wireless_.state();
+    int y = 224;
+    const auto button = [this, &y](const std::string& label, int index, bool enabled = true) {
+        const SDL_Rect rect{365, y, 550, 56};
+        drawParchmentButton(rect, label, wirelessFocus_ == index, !enabled);
+        if (enabled) hits_.push_back({rect, HitKind::WirelessItem, index});
+        y += 68;
+    };
+    if (state == jwtl::net::LdnWireless::State::Idle || state == jwtl::net::LdnWireless::State::Error) {
+        const std::string message = !wirelessMessage_.empty() ? wirelessMessage_ : wireless_.error();
+        if (!message.empty()) drawText(message, 19, kRed, kScreenWidth / 2, 172, 1, 750);
+        drawText("Tu nombre: " + setupNames_[0], 20, kInk, kScreenWidth / 2, 200, 1);
+        y = 247;
+        button("CREAR SALA DIRECTA", 0);
+        button("BUSCAR SALA CERCANA", 1);
+        button("CAMBIAR MI NOMBRE", 2);
+        button("VOLVER", 3);
+    } else if (state == jwtl::net::LdnWireless::State::Searching
+        || state == jwtl::net::LdnWireless::State::Canceling) {
+        drawText(state == jwtl::net::LdnWireless::State::Searching
+            ? "Buscando salas cercanas..." : "Cancelando búsqueda...", 27, kInk, 640, 283, 1);
+        drawText("La búsqueda se hace en segundo plano", 19, kInk, 640, 335, 1);
+        y = 440; button("CANCELAR", 0);
+    } else if (state == jwtl::net::LdnWireless::State::Results) {
+        const auto& rooms = wireless_.rooms();
+        drawText(rooms.empty() ? "No se encontraron salas compatibles" : "Salas cercanas (máximo 2 jugadores)",
+            23, kInk, 640, 190, 1);
+        for (std::size_t i = 0; i < rooms.size() && i < 3; ++i) {
+            y = 244 + static_cast<int>(i) * 65;
+            button("UNIRSE A " + rooms[i], static_cast<int>(i));
+        }
+        y = 450; button("BUSCAR DE NUEVO", 3); button("VOLVER", 4);
+    } else if (wireless_.isHost()) {
+        drawText("SALA CREADA · " + setupNames_[0], 25, kInk, 640, 206, 1);
+        drawText(networkGuestName_.empty() ? "Esperando otra Switch..." : "Conectado: " + networkGuestName_,
+            24, kInk, 640, 290, 1);
+        y = 400; button("COMENZAR CON 2", 0, !networkGuestName_.empty() && wireless_.peerConnected());
+        button("CANCELAR SALA", 1);
+    } else {
+        drawText("Conectado a " + wirelessMessage_, 24, kInk, 640, 240, 1);
+        drawText("Esperando que el anfitrión comience...", 21, kInk, 640, 310, 1);
+        y = 420; button("CANCELAR", 0);
+    }
+    drawFooter("↑/↓ Elegir     A Confirmar     B Cancelar");
 }
 
 void App::renderDecks() {
@@ -1181,7 +1396,14 @@ void App::renderGame() {
         returnToMenu();
         return;
     }
-    const auto& current = game_.players()[game_.currentPlayerIndex()];
+    int displayedPlayerIndex = networkGame_ ? networkOwner_ : game_.currentPlayerIndex();
+    if (!networkGame_ && feedbackUntil_ != 0 && lastPlacement_.playerIndex >= 0
+        && lastPlacement_.playerIndex < static_cast<int>(game_.players().size())) {
+        displayedPlayerIndex = lastPlacement_.playerIndex;
+    } else if (tutorialActive_ && tutorialStep_ >= jwtl::ui::TutorialStep::InspectTimeline) {
+        displayedPlayerIndex = 0;
+    }
+    const auto& current = game_.players()[displayedPlayerIndex];
 
     // Cabecera compacta: conserva el lenguaje visual de la web sin gastar
     // la mitad de la pantalla panorámica.
@@ -1199,7 +1421,8 @@ void App::renderGame() {
             active ? kGoldSoft : SDL_Color{120, 94, 48, 92}
         );
         drawText(
-            shorten(players[index].name, 12) + " · " + std::to_string(players[index].hand.size()),
+            shorten(players[index].name, 12) + " · " + std::to_string(networkGame_
+                ? networkHandCounts_[index] : static_cast<int>(players[index].hand.size())),
             14,
             active ? kGoldBright : kMuted,
             chip.x + chip.w / 2,
@@ -1211,7 +1434,7 @@ void App::renderGame() {
         chipX += chipWidth + 8;
     }
     drawText(
-        "Es el turno de " + current.name + ".",
+        "Es el turno de " + game_.players()[game_.currentPlayerIndex()].name + ".",
         21,
         kCream,
         114,
@@ -1220,6 +1443,10 @@ void App::renderGame() {
         0,
         FontFace::Italic
     );
+    if (networkGame_ && (networkPending_ || !wirelessMessage_.empty())) {
+        drawText(networkPending_ ? "Enviando jugada..." : wirelessMessage_, 16,
+            networkPending_ ? kMuted : kRed, 620, 56, 1);
+    }
     if (game_.isStudyMode()) {
         drawText(
             "MODO ESTUDIO · FECHAS VISIBLES",
@@ -1265,7 +1492,7 @@ void App::renderGame() {
     drawCardRotated(0, SDL_Rect{deckRect.x + 2, deckRect.y - 2, deckRect.w, deckRect.h}, false, -1.1, true);
     drawCard(0, deckRect, false, false, true);
     drawText(
-        "MAZO · " + std::to_string(game_.drawPile().size()),
+        "MAZO · " + std::to_string(networkGame_ ? networkDrawCount_ : static_cast<int>(game_.drawPile().size())),
         15,
         kMuted,
         deckRect.x + deckRect.w / 2,
@@ -1302,12 +1529,12 @@ void App::renderGame() {
             ? std::max(0, std::min(discardSize - 1, inspectionIndex_))
             : discardSize - 1;
         const int discardCardId = game_.discardPile()[discardIndex];
-        drawCard(
-            discardCardId,
-            discardRect,
-            false,
-            inspectionArea_ == InspectionArea::Discard
-        );
+        const bool cardFlyingToDiscard = feedbackUntil_ != 0 && !lastPlacement_.correct
+            && discardCardId == lastPlacement_.cardId;
+        if (!cardFlyingToDiscard) {
+            drawCard(discardCardId, discardRect, false,
+                inspectionArea_ == InspectionArea::Discard);
+        }
         hits_.push_back({discardRect, HitKind::DiscardCard, discardCardId});
     }
     const std::string discardLabel = inspectionArea_ == InspectionArea::Discard
@@ -1326,7 +1553,8 @@ void App::renderGame() {
     );
 
     for (int slot = first; slot <= last; ++slot) {
-        const bool selected = selectingTimeline_ && selectedTimelineSlot_ == slot;
+        const bool selected = (selectingTimeline_ && selectedTimelineSlot_ == slot)
+            || (feedbackUntil_ != 0 && !lastPlacement_.correct && selectedTimelineSlot_ == slot);
         const int slotCenterX = x + slotWidth / 2;
         if (selected) {
             drawCircle(slotCenterX, axisY, 34, SDL_Color{201, 162, 39, 38}, true);
@@ -1379,7 +1607,10 @@ void App::renderGame() {
             const SDL_Rect cardRect{x, timelineY, cardWidth, cardHeight};
             const bool inspected = inspectionArea_ == InspectionArea::Timeline
                 && inspectionIndex_ == slot;
-            drawCard(timeline[slot], cardRect, false, inspected);
+            const bool cardFlyingToTimeline = feedbackUntil_ != 0 && lastPlacement_.correct
+                && timeline[slot] == lastPlacement_.cardId;
+            if (!cardFlyingToTimeline) drawCard(timeline[slot], cardRect, false, inspected);
+            if (cardHighlighted(timelineHighlights_, timeline[slot])) drawHighlight(cardRect);
             hits_.push_back({cardRect, HitKind::TimelineCard, timeline[slot]});
             const jwtl::Card* card = jwtl::findCard(timeline[slot]);
             if (card) {
@@ -1496,6 +1727,9 @@ void App::renderGame() {
             handWidth,
             handHeight
         };
+        const bool replacementFlying = feedbackUntil_ != 0
+            && cardFlightInProgress(current.hand[index]);
+        if (replacementFlying) continue;
         drawCardRotated(
             current.hand[index],
             rect,
@@ -1503,8 +1737,13 @@ void App::renderGame() {
             angle,
             current.isAI
         );
+        if (!current.isAI && cardHighlighted(handHighlights_[displayedPlayerIndex], current.hand[index])) {
+            drawHighlight(rect);
+        }
         if (!current.isAI) {
-            hits_.push_back({rect, HitKind::HandCard, index});
+            if (!(tutorialActive_ && tutorialStep_ >= jwtl::ui::TutorialStep::InspectTimeline)) {
+                hits_.push_back({rect, HitKind::HandCard, index});
+            }
         }
     }
 
@@ -1532,19 +1771,26 @@ void App::renderGame() {
             selectedWidth,
             selectedHeight
         };
-        drawCard(
-            current.hand[selectedHandIndex_],
-            selectedRect,
-            game_.isStudyMode(),
-            true
-        );
-        hits_.push_back({selectedRect, HitKind::HandCard, selectedHandIndex_});
+        if (!cardFlightInProgress(current.hand[selectedHandIndex_])) {
+            drawCard(current.hand[selectedHandIndex_], selectedRect, game_.isStudyMode(), true);
+            if (cardHighlighted(handHighlights_[displayedPlayerIndex], current.hand[selectedHandIndex_])) {
+                drawHighlight(selectedRect);
+            }
+            if (!(tutorialActive_ && tutorialStep_ >= jwtl::ui::TutorialStep::InspectTimeline)) {
+                hits_.push_back({selectedRect, HitKind::HandCard, selectedHandIndex_});
+            }
+        }
     }
-    if (inspectionArea_ != InspectionArea::None) {
+    if (tutorialActive_ && tutorialStep_ >= jwtl::ui::TutorialStep::InspectTimeline
+        && inspectionArea_ == InspectionArea::None) {
+        drawFooter("Y Inspeccionar Timeline     ←/→ Recorrer     B Salir del tutorial");
+    } else if (inspectionArea_ != InspectionArea::None) {
         drawFooter("←/→ Carta    L/R Salto    A/X Ampliar    Y Timeline    ZR Descarte    B Volver");
     } else {
         drawFooter(
-            selectingTimeline_
+            networkGame_ && !networkCanPlay()
+                ? "Tu mano sigue visible · espera tu turno · X Ampliar · Y Timeline · ZR Descarte"
+                : selectingTimeline_
                 ? "←/→ Posición     L/R Salto     A Colocar     B Cancelar     + Pausa"
                 : "←/→ Mano    A Colocar    X Ampliar    Y Timeline    ZR Descarte    + Pausa"
         );
@@ -1581,7 +1827,7 @@ void App::renderPause() {
     SDL_RenderDrawRect(renderer_, &inner);
     drawText("PAUSA", 34, kCream, kScreenWidth / 2, 176, 1, 0, FontFace::Display);
     drawText(
-        "La partida está guardada",
+        "Las preferencias se guardan por separado",
         21,
         kMuted,
         kScreenWidth / 2,
@@ -1590,13 +1836,51 @@ void App::renderPause() {
         0,
         FontFace::Italic
     );
-    const std::vector<std::string> labels{"CONTINUAR", "GUARDAR Y VOLVER AL MENU"};
-    for (int index = 0; index < 2; ++index) {
-        const SDL_Rect rect{435, 294 + index * 86, 410, 62};
+    const std::vector<std::string> labels{
+        "CONTINUAR",
+        tutorialActive_ ? "SALIR DEL TUTORIAL" : (networkGame_ ? "SALIR DE LA SALA" : "GUARDAR Y VOLVER AL MENU"),
+        "AJUSTES"
+    };
+    for (int index = 0; index < 3; ++index) {
+        const SDL_Rect rect{435, 275 + index * 68, 410, 56};
         drawButton(rect, labels[index], menuIndex_ == index);
         hits_.push_back({rect, HitKind::PauseItem, index});
     }
     drawFooter("↑/↓ Mover     A Elegir     B Continuar");
+}
+
+void App::renderSettings() {
+    const SDL_Rect panel{300, 96, 680, 520};
+    drawParchmentPanel(panel);
+    drawText("AJUSTES", 34, kInk, kScreenWidth / 2, 132, 1, 0, FontFace::Display);
+    drawText(
+        "Tus preferencias se guardan automáticamente",
+        19, SDL_Color{126, 104, 67, 255}, kScreenWidth / 2, 180, 1, 620, FontFace::Italic
+    );
+    const std::vector<std::pair<std::string, std::string>> values{
+        {"Volumen", settings_.volume == 0 ? "Silencio" : std::to_string(settings_.volume * 10) + "%"},
+        {"Tamaño del texto", settings_.largeText ? "Grande" : "Normal"},
+        {"Reducir animaciones", settings_.reduceMotion ? "Activado" : "Desactivado"},
+    };
+    for (int index = 0; index < static_cast<int>(values.size()); ++index) {
+        const SDL_Rect row{365, 238 + index * 78, 550, 58};
+        drawParchmentButton(row, "", settingsFocus_ == index);
+        drawText(values[index].first, 20, kInk, row.x + 20, row.y + 18, 0, 0, FontFace::Display);
+        const SDL_Rect minus{row.x + 312, row.y + 6, 48, 46};
+        const SDL_Rect plus{row.x + row.w - 56, row.y + 6, 48, 46};
+        drawParchmentButton(minus, "−", settingsFocus_ == index);
+        drawParchmentButton(plus, "+", settingsFocus_ == index);
+        drawText(values[index].second, 19, kInk, row.x + 410, row.y + 18, 1, 0, FontFace::Display);
+        hits_.push_back({minus, HitKind::SettingsItem, index + 10});
+        hits_.push_back({plus, HitKind::SettingsItem, index});
+    }
+    const SDL_Rect back{470, 492, 340, 54};
+    drawParchmentButton(back, "VOLVER", settingsFocus_ == 3);
+    hits_.push_back({back, HitKind::SettingsItem, 3});
+    if (settingsSaveFailed_) {
+        drawText("No se pudieron guardar los ajustes en la SD.", 18, kRed, kScreenWidth / 2, 568, 1);
+    }
+    drawFooter("↑/↓ Elegir     ←/→ o A Cambiar     B Volver");
 }
 
 void App::renderStats() {
@@ -1667,8 +1951,10 @@ void App::renderGameOver() {
         FontFace::Italic
     );
 
-    const std::vector<std::string> labels{"REVANCHA", "VOLVER AL MENU"};
-    for (int index = 0; index < 2; ++index) {
+    const std::vector<std::string> labels = networkGame_
+        ? std::vector<std::string>{"VOLVER AL MENU"}
+        : std::vector<std::string>{"REVANCHA", "VOLVER AL MENU"};
+    for (int index = 0; index < static_cast<int>(labels.size()); ++index) {
         const SDL_Rect rect{570, 402 + index * 72, 380, 54};
         drawParchmentButton(rect, labels[index], menuIndex_ == index);
         hits_.push_back({rect, HitKind::GameOverItem, index});
@@ -1686,12 +1972,9 @@ void App::renderFeedback() {
     const SDL_Rect inner{panel.x + 8, panel.y + 8, panel.w - 16, panel.h - 16};
     SDL_SetRenderDrawColor(renderer_, color.r, color.g, color.b, 55);
     SDL_RenderDrawRect(renderer_, &inner);
-    drawCard(
-        lastPlacement_.cardId,
-        SDL_Rect{338, 222, 150, 227},
-        true,
-        false
-    );
+    if (!cardFlightInProgress(lastPlacement_.cardId)) {
+        drawCard(lastPlacement_.cardId, SDL_Rect{338, 222, 150, 227}, true, false);
+    }
     drawText(
         lastPlacement_.correct ? "¡CORRECTO!" : "POSICIÓN INCORRECTA",
         31,
@@ -1739,11 +2022,135 @@ void App::renderFeedback() {
     }
 }
 
+void App::renderTutorialGuide() {
+    if (tutorialStep_ == jwtl::ui::TutorialStep::ChooseCard) {
+        const auto& player = game_.players()[game_.currentPlayerIndex()];
+        if (!player.isAI && selectedHandIndex_ >= 0
+            && selectedHandIndex_ < static_cast<int>(player.hand.size())) {
+            drawHighlight(handCardRect(static_cast<int>(player.hand.size()), selectedHandIndex_, true));
+        }
+    } else if (tutorialStep_ == jwtl::ui::TutorialStep::PlaceCard) {
+        drawHighlight(timelineSlotRect(static_cast<int>(game_.timeline().size()),
+            selectedTimelineSlot_, timelineCenter_));
+    } else if (tutorialStep_ == jwtl::ui::TutorialStep::InspectTimeline) {
+        const SDL_Rect timelineArea{160, 98, 960, 252};
+        drawHighlight(timelineArea);
+    } else {
+        const SDL_Rect timelineArea{160, 98, 960, 252};
+        drawHighlight(timelineArea);
+    }
+
+    SDL_Rect panel{230, 4, 880, 82};
+    drawPanel(panel, SDL_Color{18, 12, 6, 238}, tutorialWrongSlot_ ? kRed : kGoldBright);
+    std::string heading;
+    std::string instructions;
+    switch (tutorialStep_) {
+        case jwtl::ui::TutorialStep::ChooseCard:
+            heading = "PRÁCTICA 1/3 · ELIGE UNA CARTA";
+            instructions = "Usa ←/→ para elegirla; pulsa A para ver los + disponibles.";
+            break;
+        case jwtl::ui::TutorialStep::PlaceCard:
+            heading = "PRÁCTICA 2/3 · ELIGE UN + Y COLOCA";
+            instructions = tutorialWrongSlot_
+                ? "Ese lugar no encaja: mueve el + y vuelve a probar. No has perdido carta."
+                : "Mueve el + con ←/→; A coloca. B sale del tutorial.";
+            break;
+        case jwtl::ui::TutorialStep::InspectTimeline:
+            heading = "PRÁCTICA 3/3 · INSPECCIONA EL TIMELINE";
+            instructions = "Pulsa Y para recorrerlo; L/R saltan cinco cartas. B sale cuando quieras.";
+            break;
+        case jwtl::ui::TutorialStep::Complete:
+            heading = "TUTORIAL COMPLETADO";
+            instructions = "Ya elegiste, colocaste e inspeccionaste. Pulsa B para volver al menú.";
+            break;
+    }
+    drawText(heading, 21, tutorialWrongSlot_ ? kRed : kGoldBright,
+        panel.x + 22, panel.y + 12, 0, panel.w - 44, FontFace::Display);
+    drawText(instructions, 18, kCream, panel.x + 22, panel.y + 46, 0,
+        panel.w - 44, FontFace::Body);
+}
+
+void App::renderCardFlights() {
+    const std::uint32_t now = SDL_GetTicks();
+    for (const auto& flight : cardFlights_) {
+        if (static_cast<std::int32_t>(now - flight.beginsAt) < 0) continue;
+        const std::uint32_t elapsed = now - flight.beginsAt;
+        if (elapsed >= flight.duration) continue;
+        const double linear = static_cast<double>(elapsed) / flight.duration;
+        const double t = linear * linear * (3.0 - 2.0 * linear);
+        const auto lerp = [t](int from, int to) {
+            return static_cast<int>(std::round(from + (to - from) * t));
+        };
+        const SDL_Rect rect{
+            lerp(flight.from.x, flight.to.x),
+            lerp(flight.from.y, flight.to.y),
+            lerp(flight.from.w, flight.to.w),
+            lerp(flight.from.h, flight.to.h),
+        };
+        drawCard(flight.cardId, rect, !flight.faceDown, true, flight.faceDown);
+    }
+}
+
+bool App::cardHighlighted(const std::vector<CardHighlight>& highlights, int cardId) const {
+    for (const auto& highlight : highlights) {
+        if (highlight.cardId == cardId && (highlight.pending || highlight.elapsed < 2000)) return true;
+    }
+    return false;
+}
+
+bool App::cardFlightInProgress(int cardId) const {
+    const std::uint32_t now = SDL_GetTicks();
+    for (const auto& flight : cardFlights_) {
+        if (flight.cardId == cardId
+            && static_cast<std::int32_t>(now - flight.beginsAt) < static_cast<std::int32_t>(flight.duration)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void App::updateCardHighlights(std::uint32_t now) {
+    const std::uint32_t delta = now - highlightLastTick_;
+    highlightLastTick_ = now;
+    const bool gameVisible = screen_ == Screen::Game && feedbackUntil_ == 0 && zoomCardId_ == 0;
+    const bool timelineVisible = gameVisible;
+    for (auto& highlight : timelineHighlights_) {
+        if (highlight.pending && timelineVisible) {
+            highlight.pending = false;
+            highlight.started = true;
+        } else if (highlight.started && timelineVisible) {
+            highlight.elapsed += delta;
+        }
+    }
+    timelineHighlights_.erase(std::remove_if(timelineHighlights_.begin(), timelineHighlights_.end(),
+        [](const CardHighlight& highlight) { return highlight.started && highlight.elapsed >= 2000; }),
+        timelineHighlights_.end());
+
+    for (std::size_t playerIndex = 0; playerIndex < handHighlights_.size(); ++playerIndex) {
+        bool ownerVisible = gameVisible && (networkGame_ ? networkOwner_ : game_.currentPlayerIndex()) == static_cast<int>(playerIndex)
+            && playerIndex < game_.players().size() && !game_.players()[playerIndex].isAI;
+        if (tutorialActive_ && playerIndex == 0
+            && tutorialStep_ >= jwtl::ui::TutorialStep::InspectTimeline) ownerVisible = gameVisible;
+        for (auto& highlight : handHighlights_[playerIndex]) {
+            if (highlight.pending && ownerVisible) {
+                highlight.pending = false;
+                highlight.started = true;
+            } else if (highlight.started && ownerVisible) {
+                highlight.elapsed += delta;
+            }
+        }
+        auto& highlights = handHighlights_[playerIndex];
+        highlights.erase(std::remove_if(highlights.begin(), highlights.end(),
+            [](const CardHighlight& highlight) { return highlight.started && highlight.elapsed >= 2000; }),
+            highlights.end());
+    }
+}
+
 void App::renderZoom() {
     SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 172);
     const SDL_Rect overlay{0, 0, kScreenWidth, kScreenHeight};
     SDL_RenderFillRect(renderer_, &overlay);
-    const SDL_Rect panel{348, 68, 584, 574};
+    const SDL_Rect panel{250, 52, 780, 616};
     drawPanel(panel, SDL_Color{25, 18, 10, 248}, SDL_Color{201, 162, 39, 150});
     const SDL_Rect inner{panel.x + 7, panel.y + 7, panel.w - 14, panel.h - 14};
     SDL_SetRenderDrawColor(renderer_, kGold.r, kGold.g, kGold.b, 45);
@@ -1753,21 +2160,37 @@ void App::renderZoom() {
         17,
         kGoldBright,
         kScreenWidth / 2,
-        92,
+        72,
         1,
         0,
         FontFace::Display
     );
-    const SDL_Rect card{505, 128, 270, 408};
+    const SDL_Rect card{286, 126, 280, 422};
     drawCard(zoomCardId_, card, zoomRevealYear_, true);
+    const jwtl::Card* zoomed = jwtl::findCard(zoomCardId_);
+    if (zoomed) {
+        const SDL_Rect details{594, 132, 398, 400};
+        drawParchmentPanel(details);
+        const int titleSize = 20;
+        const int renderedTitleSize = settings_.largeText ? titleSize + 2 : titleSize;
+        TextureInfo* titleTexture = textTexture(
+            shorten(zoomed->name, 72), renderedTitleSize, kInk, details.w - 48, FontFace::Display
+        );
+        const int titleHeight = titleTexture ? titleTexture->height : 64;
+        drawText(shorten(zoomed->name, 72), titleSize, kInk, details.x + 24, details.y + 28, 0,
+            details.w - 48, FontFace::Display);
+        drawText(zoomed->bibleRef.empty() ? "Sin referencia bíblica" : zoomed->bibleRef,
+            20, SDL_Color{126, 104, 67, 255}, details.x + 24,
+            details.y + 52 + titleHeight, 0,
+            details.w - 48, FontFace::Italic);
+    }
     if (zoomRevealYear_) {
-        const jwtl::Card* zoomed = jwtl::findCard(zoomCardId_);
         if (zoomed) {
-            const SDL_Rect year{532, 551, 216, 36};
-            drawPanel(year, SDL_Color{201, 162, 39, 32}, SDL_Color{201, 162, 39, 130});
+            const SDL_Rect year{594, 444, 398, 52};
+            drawPanel(year, SDL_Color{36, 26, 14, 245}, SDL_Color{201, 162, 39, 180});
             drawText(
                 formatYear(zoomed->year),
-                16,
+                20,
                 kGoldBright,
                 year.x + year.w / 2,
                 year.y + 9,
@@ -1777,16 +2200,47 @@ void App::renderZoom() {
             );
         }
     }
-    drawText(
-        "B o X para cerrar · también puedes tocar fuera",
-        18,
-        kMuted,
-        kScreenWidth / 2,
-        608,
-        1,
-        0,
-        FontFace::Italic
-    );
+    int count = 0;
+    if (zoomOrigin_ == InspectionArea::Timeline) count = static_cast<int>(game_.timeline().size());
+    else if (zoomOrigin_ == InspectionArea::Discard) count = static_cast<int>(game_.discardPile().size());
+    else if (zoomOrigin_ == InspectionArea::Hand && zoomPlayerIndex_ >= 0
+        && zoomPlayerIndex_ < static_cast<int>(game_.players().size())) {
+        count = static_cast<int>(game_.players()[zoomPlayerIndex_].hand.size());
+    }
+    if (count > 0) {
+        drawText(std::to_string(zoomIndex_ + 1) + " / " + std::to_string(count)
+            + "     L/R Saltar 5 · ←/→ Anterior/siguiente",
+            18, kMuted, kScreenWidth / 2, 570, 1, 0, FontFace::Italic);
+    }
+    drawText("A / B / X Cerrar · toca ‹ / ›",
+        18, kMuted, kScreenWidth / 2, 608, 1, 0, FontFace::Italic);
+    const SDL_Rect previous = zoomPreviousRect();
+    const SDL_Rect next = zoomNextRect();
+    drawButton(previous, "‹", false);
+    drawButton(next, "›", false);
+}
+
+void App::moveZoom(int direction) {
+    std::vector<int> cards;
+    if (zoomOrigin_ == InspectionArea::Timeline) cards = game_.timeline();
+    else if (zoomOrigin_ == InspectionArea::Discard) cards = game_.discardPile();
+    else if (zoomOrigin_ == InspectionArea::Hand && zoomPlayerIndex_ >= 0
+        && zoomPlayerIndex_ < static_cast<int>(game_.players().size())) {
+        cards = game_.players()[zoomPlayerIndex_].hand;
+    }
+    if (cards.empty()) return;
+    const int next = jwtl::ui::boundedCollectionIndex(zoomIndex_, direction, static_cast<int>(cards.size()));
+    if (next < 0 || next == zoomIndex_) return;
+    zoomIndex_ = next;
+    zoomCardId_ = cards[zoomIndex_];
+    zoomRevealYear_ = zoomOrigin_ != InspectionArea::Hand || game_.isStudyMode();
+    if (zoomOrigin_ == InspectionArea::Hand) selectedHandIndex_ = zoomIndex_;
+    if (zoomOrigin_ == InspectionArea::Timeline) {
+        inspectionIndex_ = zoomIndex_;
+        timelineCenter_ = zoomIndex_;
+    }
+    if (zoomOrigin_ == InspectionArea::Discard) inspectionIndex_ = zoomIndex_;
+    audio_.click();
 }
 
 u64 App::stickNavigationButtons() {
@@ -1837,11 +2291,20 @@ u64 App::stickNavigationButtons() {
 
 void App::handleButtons(u64 down) {
     if (zoomCardId_ != 0) {
-        if (down & (HidNpadButton_B | HidNpadButton_X)) {
+        if (down & HidNpadButton_Left) moveZoom(-1);
+        if (down & HidNpadButton_Right) moveZoom(1);
+        if (down & HidNpadButton_L) moveZoom(-5);
+        if (down & HidNpadButton_R) moveZoom(5);
+        if (down & (HidNpadButton_A | HidNpadButton_B | HidNpadButton_X)) {
             zoomCardId_ = 0;
             zoomRevealYear_ = false;
+            zoomOrigin_ = InspectionArea::None;
             audio_.click();
         }
+        return;
+    }
+    if (tutorialActive_ && screen_ == Screen::Game && (down & HidNpadButton_B)) {
+        exitTutorial();
         return;
     }
     if (feedbackUntil_ != 0) {
@@ -1876,6 +2339,17 @@ void App::handleButtons(u64 down) {
             if (down & HidNpadButton_A) activateMenu();
             break;
         }
+        case Screen::Settings:
+            if (down & HidNpadButton_Up) settingsFocus_ = (settingsFocus_ + 3) % 4;
+            if (down & HidNpadButton_Down) settingsFocus_ = (settingsFocus_ + 1) % 4;
+            if (down & HidNpadButton_Left) changeSetting(-1);
+            if (down & HidNpadButton_Right) changeSetting(1);
+            if (down & HidNpadButton_A) {
+                if (settingsFocus_ == 3) screen_ = settingsReturnScreen_;
+                else changeSetting(1);
+            }
+            if (down & HidNpadButton_B) screen_ = settingsReturnScreen_;
+            break;
         case Screen::Decks: {
             if (down & HidNpadButton_Left) deckIndex_ = std::max(0, deckIndex_ - 1);
             if (down & HidNpadButton_Right) deckIndex_ = std::min(8, deckIndex_ + 1);
@@ -1922,6 +2396,11 @@ void App::handleButtons(u64 down) {
                             std::min(static_cast<int>(timeline.size()) - 1, timelineCenter_)
                         );
                         timelineCenter_ = inspectionIndex_;
+                        if (tutorialActive_ && tutorialStep_ == jwtl::ui::TutorialStep::InspectTimeline) {
+                            tutorialStep_ = jwtl::ui::advanceTutorial(
+                                tutorialStep_, jwtl::ui::TutorialAction::InspectTimeline
+                            );
+                        }
                     }
                     selectingTimeline_ = false;
                     audio_.click();
@@ -1969,6 +2448,9 @@ void App::handleButtons(u64 down) {
                         ? timeline[inspectionIndex_]
                         : discard[inspectionIndex_];
                     zoomRevealYear_ = true;
+                    zoomOrigin_ = inspectionArea_;
+                    zoomIndex_ = inspectionIndex_;
+                    zoomPlayerIndex_ = -1;
                     audio_.click();
                 }
                 if (down & HidNpadButton_B) {
@@ -1977,15 +2459,26 @@ void App::handleButtons(u64 down) {
                 }
                 break;
             }
-            if (game_.players()[game_.currentPlayerIndex()].isAI) break;
-            const int handCount = static_cast<int>(game_.players()[game_.currentPlayerIndex()].hand.size());
+            if (!networkGame_ && game_.players()[game_.currentPlayerIndex()].isAI) break;
+            const int handOwner = networkGame_ ? networkOwner_ : game_.currentPlayerIndex();
+            const int handCount = static_cast<int>(game_.players()[handOwner].hand.size());
             if (!selectingTimeline_) {
                 if (down & HidNpadButton_Left) selectedHandIndex_ = std::max(0, selectedHandIndex_ - 1);
                 if (down & HidNpadButton_Right) selectedHandIndex_ = std::min(handCount - 1, selectedHandIndex_ + 1);
-                if (down & HidNpadButton_A) selectingTimeline_ = true;
+                if ((down & HidNpadButton_A) && (!networkGame_ || networkCanPlay())) {
+                    selectingTimeline_ = true;
+                    if (tutorialActive_ && tutorialStep_ == jwtl::ui::TutorialStep::ChooseCard) {
+                        tutorialStep_ = jwtl::ui::advanceTutorial(
+                            tutorialStep_, jwtl::ui::TutorialAction::SelectCard
+                        );
+                    }
+                }
                 if ((down & HidNpadButton_X) && selectedHandIndex_ < handCount) {
-                    zoomCardId_ = game_.players()[game_.currentPlayerIndex()].hand[selectedHandIndex_];
+                    zoomCardId_ = game_.players()[handOwner].hand[selectedHandIndex_];
                     zoomRevealYear_ = game_.isStudyMode();
+                    zoomOrigin_ = InspectionArea::Hand;
+                    zoomIndex_ = selectedHandIndex_;
+                    zoomPlayerIndex_ = handOwner;
                 }
             } else {
                 const int maxSlot = static_cast<int>(game_.timeline().size());
@@ -1993,6 +2486,9 @@ void App::handleButtons(u64 down) {
                 if (down & HidNpadButton_Right) selectedTimelineSlot_ = std::min(maxSlot, selectedTimelineSlot_ + 1);
                 if (down & HidNpadButton_L) selectedTimelineSlot_ = std::max(0, selectedTimelineSlot_ - 5);
                 if (down & HidNpadButton_R) selectedTimelineSlot_ = std::min(maxSlot, selectedTimelineSlot_ + 5);
+                if (tutorialActive_ && (down & (HidNpadButton_Left | HidNpadButton_Right | HidNpadButton_L | HidNpadButton_R))) {
+                    tutorialWrongSlot_ = false;
+                }
                 timelineCenter_ = std::min(std::max(0, maxSlot - 1), selectedTimelineSlot_);
                 if (down & HidNpadButton_A) attemptPlacement();
                 if (down & HidNpadButton_B) selectingTimeline_ = false;
@@ -2007,8 +2503,8 @@ void App::handleButtons(u64 down) {
             }
             break;
         case Screen::Pause:
-            if (down & HidNpadButton_Up) menuIndex_ = (menuIndex_ + 1) % 2;
-            if (down & HidNpadButton_Down) menuIndex_ = (menuIndex_ + 1) % 2;
+            if (down & HidNpadButton_Up) menuIndex_ = (menuIndex_ + 2) % 3;
+            if (down & HidNpadButton_Down) menuIndex_ = (menuIndex_ + 1) % 3;
             if (down & HidNpadButton_A) {
                 activateHit({{}, HitKind::PauseItem, menuIndex_});
             }
@@ -2018,17 +2514,46 @@ void App::handleButtons(u64 down) {
             if (down & (HidNpadButton_A | HidNpadButton_B)) returnToMenu();
             break;
         case Screen::GameOver:
-            if (down & HidNpadButton_Up) menuIndex_ = (menuIndex_ + 1) % 2;
-            if (down & HidNpadButton_Down) menuIndex_ = (menuIndex_ + 1) % 2;
+            if (!networkGame_ && (down & HidNpadButton_Up)) menuIndex_ = (menuIndex_ + 1) % 2;
+            if (!networkGame_ && (down & HidNpadButton_Down)) menuIndex_ = (menuIndex_ + 1) % 2;
             if (down & HidNpadButton_A) activateHit({{}, HitKind::GameOverItem, menuIndex_});
             break;
+        case Screen::Wireless: {
+            const auto state = wireless_.state();
+            if (state == jwtl::net::LdnWireless::State::Results) {
+                const int lastRoom = std::min(3, static_cast<int>(wireless_.rooms().size())) - 1;
+                if (down & HidNpadButton_Up) {
+                    if (wirelessFocus_ == 4) wirelessFocus_ = 3;
+                    else if (wirelessFocus_ == 3 && lastRoom >= 0) wirelessFocus_ = lastRoom;
+                    else wirelessFocus_ = std::max(0, wirelessFocus_ - 1);
+                }
+                if (down & HidNpadButton_Down) {
+                    if (wirelessFocus_ < lastRoom) ++wirelessFocus_;
+                    else if (wirelessFocus_ < 3) wirelessFocus_ = 3;
+                    else wirelessFocus_ = 4;
+                }
+            } else {
+                const int max = state == jwtl::net::LdnWireless::State::Idle
+                    || state == jwtl::net::LdnWireless::State::Error ? 3 : (wireless_.isHost() ? 1 : 0);
+                if (down & HidNpadButton_Up) wirelessFocus_ = std::max(0, wirelessFocus_ - 1);
+                if (down & HidNpadButton_Down) wirelessFocus_ = std::min(max, wirelessFocus_ + 1);
+            }
+            if (down & HidNpadButton_B) { leaveWireless(); returnToMenu(); }
+            if (down & HidNpadButton_A) activateHit({{}, HitKind::WirelessItem, wirelessFocus_});
+            break;
+        }
     }
 }
 
 void App::handleTouch(int x, int y) {
     if (zoomCardId_ != 0) {
-        zoomCardId_ = 0;
-        zoomRevealYear_ = false;
+        if (contains(zoomPreviousRect(), x, y)) moveZoom(-1);
+        else if (contains(zoomNextRect(), x, y)) moveZoom(1);
+        else {
+            zoomCardId_ = 0;
+            zoomRevealYear_ = false;
+            zoomOrigin_ = InspectionArea::None;
+        }
         return;
     }
     if (feedbackUntil_ != 0) {
@@ -2077,20 +2602,32 @@ void App::activateHit(const HitTarget& hit) {
             selectedHandIndex_ = hit.value;
             selectingTimeline_ = false;
             inspectionArea_ = InspectionArea::None;
+            if (tutorialActive_ && tutorialStep_ == jwtl::ui::TutorialStep::ChooseCard) {
+                tutorialStep_ = jwtl::ui::advanceTutorial(
+                    tutorialStep_, jwtl::ui::TutorialAction::SelectCard
+                );
+            }
             break;
         case HitKind::TimelineCard:
             zoomCardId_ = hit.value;
             zoomRevealYear_ = true;
+            zoomOrigin_ = InspectionArea::Timeline;
+            zoomPlayerIndex_ = -1;
+            zoomIndex_ = static_cast<int>(std::find(game_.timeline().begin(), game_.timeline().end(), hit.value) - game_.timeline().begin());
             break;
         case HitKind::DiscardCard:
             zoomCardId_ = hit.value;
             zoomRevealYear_ = true;
+            zoomOrigin_ = InspectionArea::Discard;
+            zoomPlayerIndex_ = -1;
+            zoomIndex_ = static_cast<int>(std::find(game_.discardPile().begin(), game_.discardPile().end(), hit.value) - game_.discardPile().begin());
             break;
         case HitKind::TimelineSlot:
             selectedTimelineSlot_ = hit.value;
             selectingTimeline_ = true;
             inspectionArea_ = InspectionArea::None;
             timelineCenter_ = std::max(0, hit.value - 1);
+            tutorialWrongSlot_ = false;
             attemptPlacement();
             break;
         case HitKind::PauseButton:
@@ -2102,18 +2639,54 @@ void App::activateHit(const HitTarget& hit) {
             if (hit.value == 0) {
                 screen_ = screenBeforePause_;
             } else if (hit.value == 1) {
-                if (sdMounted_) jwtl::saveGameFile(kGameSavePath, game_);
-                hasSavedGame_ = sdMounted_ && jwtl::fileExists(kGameSavePath);
-                returnToMenu();
+                if (tutorialActive_) {
+                    returnToMenu();
+                } else {
+                    if (sdMounted_ && !networkGame_) jwtl::saveGameFile(kGameSavePath, game_);
+                    hasSavedGame_ = sdMounted_ && jwtl::fileExists(kGameSavePath);
+                    returnToMenu();
+                }
             } else if (hit.value == 3) {
                 screen_ = Screen::Game;
                 resetGameSelection();
+            } else if (hit.value == 2) {
+                settingsReturnScreen_ = Screen::Pause;
+                settingsFocus_ = 0;
+                screen_ = Screen::Settings;
             }
             break;
+        case HitKind::SettingsItem:
+            settingsFocus_ = hit.value >= 10 ? hit.value - 10 : hit.value;
+            if (settingsFocus_ == 3) screen_ = settingsReturnScreen_;
+            else changeSetting(hit.value >= 10 ? -1 : 1);
+            break;
         case HitKind::GameOverItem:
-            if (hit.value == 0) beginRematch();
+            if (hit.value == 0) { if (networkGame_) returnToMenu(); else beginRematch(); }
             else returnToMenu();
             break;
+        case HitKind::WirelessItem: {
+            const auto state = wireless_.state();
+            if (state == jwtl::net::LdnWireless::State::Idle || state == jwtl::net::LdnWireless::State::Error) {
+                if (hit.value == 0) startWirelessHost();
+                else if (hit.value == 1) startWirelessSearch();
+                else if (hit.value == 2) editName(0);
+                else returnToMenu();
+            } else if (state == jwtl::net::LdnWireless::State::Results) {
+                if (hit.value >= 0 && hit.value < std::min(3, static_cast<int>(wireless_.rooms().size()))) {
+                    wirelessRoomIndex_ = hit.value;
+                    wirelessMessage_ = wireless_.rooms()[hit.value];
+                    wirelessFocus_ = 0;
+                    networkHelloSent_ = false;
+                    networkWaitSince_ = SDL_GetTicks();
+                    if (!wireless_.join(hit.value, setupNames_[0])) wirelessMessage_.clear();
+                } else if (hit.value == 3) startWirelessSearch();
+                else returnToMenu();
+            } else if (wireless_.isHost()) {
+                if (hit.value == 0 && !networkGuestName_.empty() && wireless_.peerConnected()) startWirelessGame();
+                else if (hit.value == 1) returnToMenu();
+            } else returnToMenu();
+            break;
+        }
         case HitKind::Back:
             returnToMenu();
             break;
@@ -2142,6 +2715,11 @@ void App::activateMenu() {
             setupFocus_ = 0;
             screen_ = Screen::Setup;
             break;
+        case MenuAction::Wireless:
+            wirelessFocus_ = 0;
+            wirelessMessage_.clear();
+            screen_ = Screen::Wireless;
+            break;
         case MenuAction::Study:
             pendingMode_ = jwtl::GameMode::Study;
             deckIndex_ = 0;
@@ -2150,6 +2728,14 @@ void App::activateMenu() {
             break;
         case MenuAction::Stats:
             screen_ = Screen::Stats;
+            break;
+        case MenuAction::Tutorial:
+            startTutorial();
+            break;
+        case MenuAction::Settings:
+            settingsReturnScreen_ = Screen::Menu;
+            settingsFocus_ = 0;
+            screen_ = Screen::Settings;
             break;
         case MenuAction::Exit:
             running_ = false;
@@ -2209,6 +2795,196 @@ void App::editName(int playerIndex) {
     }
 }
 
+void App::leaveWireless() {
+    wireless_.cancel();
+    authority_.reset();
+    networkGame_ = false;
+    networkPending_ = false;
+    networkHelloSent_ = false;
+    networkEventPending_ = false;
+    deferredWirelessFrames_.clear();
+    networkGuestName_.clear();
+    networkRevision_ = 0;
+    game_ = jwtl::Game{};
+}
+
+void App::startWirelessHost() {
+    wirelessMessage_.clear();
+    networkGuestName_.clear();
+    wirelessFocus_ = 0;
+    networkWaitSince_ = SDL_GetTicks();
+    wireless_.host(setupNames_[0]);
+}
+
+void App::startWirelessSearch() {
+    wirelessMessage_.clear();
+    wirelessFocus_ = 0;
+    wireless_.search();
+}
+
+bool App::networkCanPlay() const {
+    return networkGame_ && wireless_.peerConnected() && !networkPending_
+        && game_.currentPlayerIndex() == networkOwner_ && !game_.isGameOver();
+}
+
+void App::startWirelessGame() {
+    if (!wireless_.isHost() || !wireless_.peerConnected() || networkGuestName_.empty()) return;
+    const auto seed = static_cast<std::uint32_t>(std::time(nullptr)) ^ SDL_GetTicks();
+    if (!game_.start(jwtl::GameMode::Local, "complete", 2, jwtl::AIDifficulty::Normal, seed)) {
+        wirelessMessage_ = "No se pudo iniciar el mazo";
+        return;
+    }
+    game_.setPlayerName(0, setupNames_[0]);
+    game_.setPlayerName(1, networkGuestName_);
+    authority_ = std::make_unique<jwtl::net::Authority>(game_);
+    networkRevision_ = 0;
+    networkOwner_ = 0;
+    networkGame_ = true;
+    networkPending_ = false;
+    networkDrawCount_ = static_cast<int>(game_.drawPile().size());
+    for (int i = 0; i < 2; ++i) networkHandCounts_[i] = static_cast<int>(game_.players()[i].hand.size());
+    cardFlights_.clear(); timelineHighlights_.clear();
+    for (auto& highlights : handHighlights_) highlights.clear();
+    feedbackUntil_ = 0; aiTurnDue_ = 0; resultRecorded_ = false;
+    resetGameSelection();
+    if (!wireless_.send(jwtl::net::Kind::Start,
+        jwtl::net::encodeView(game_.viewForPlayer(1, networkRevision_)))) {
+        wirelessMessage_ = "No se pudo enviar el inicio";
+        leaveWireless();
+        screen_ = Screen::Wireless;
+        return;
+    }
+    screen_ = Screen::Game;
+}
+
+void App::pollWireless() {
+    std::vector<jwtl::net::Frame> frames;
+    wireless_.poll(frames);
+    if (wireless_.state() == jwtl::net::LdnWireless::State::Error) {
+        wirelessMessage_ = wireless_.error();
+        if (networkGame_) { leaveWireless(); screen_ = Screen::Wireless; wirelessFocus_ = 0; }
+        return;
+    }
+    if (wireless_.state() == jwtl::net::LdnWireless::State::Idle) return;
+    if (networkGame_ && !wireless_.isHost() && feedbackUntil_ != 0) {
+        if (deferredWirelessFrames_.size() + frames.size() > 16) {
+            wirelessMessage_ = "Demasiadas actualizaciones pendientes";
+            leaveWireless(); screen_ = Screen::Wireless; return;
+        }
+        deferredWirelessFrames_.insert(deferredWirelessFrames_.end(), frames.begin(), frames.end());
+        return;
+    }
+    if (!deferredWirelessFrames_.empty()) {
+        deferredWirelessFrames_.insert(deferredWirelessFrames_.end(), frames.begin(), frames.end());
+        frames.swap(deferredWirelessFrames_);
+        deferredWirelessFrames_.clear();
+    }
+    if (wireless_.state() == jwtl::net::LdnWireless::State::Results && wireless_.rooms().empty()) wirelessFocus_ = 3;
+    const auto now = SDL_GetTicks();
+    if (!wireless_.isHost() && wireless_.peerConnected() && !networkHelloSent_ && !networkGame_) {
+        const std::vector<std::uint8_t> name(setupNames_[0].begin(), setupNames_[0].end());
+        networkHelloSent_ = wireless_.send(jwtl::net::Kind::Hello, name);
+    }
+    if (wireless_.state() == jwtl::net::LdnWireless::State::Joining
+        && static_cast<std::int32_t>(now - networkWaitSince_) > 20000) {
+        wirelessMessage_ = "Tiempo agotado al conectar";
+        wireless_.cancel(); screen_ = Screen::Wireless; return;
+    }
+    if ((networkPending_ || networkEventPending_)
+        && static_cast<std::int32_t>(now - networkWaitSince_) > 20000) {
+        wirelessMessage_ = "La actualización no recibió respuesta";
+        leaveWireless(); screen_ = Screen::Wireless; return;
+    }
+    for (const auto& frame : frames) {
+        if (wireless_.isHost()) {
+            if (!networkGame_ && frame.kind == jwtl::net::Kind::Hello) {
+                const std::string name(frame.data.begin(), frame.data.end());
+                const bool valid = !name.empty() && name.size() <= 48
+                    && std::all_of(name.begin(), name.end(), [](unsigned char c) { return c >= 0x20 && c != 0x7f; });
+                if (!valid || !networkGuestName_.empty()) { wirelessMessage_ = "Saludo de jugador no válido"; leaveWireless(); screen_ = Screen::Wireless; return; }
+                networkGuestName_ = name;
+            } else if (networkGame_ && frame.kind == jwtl::net::Kind::Move) {
+                jwtl::net::Move move;
+                if (!jwtl::net::decodeMove(frame.data, move)) { wirelessMessage_ = "Jugada de red malformada"; leaveWireless(); screen_ = Screen::Wireless; return; }
+                const auto result = authority_->place(1, move);
+                if (!result.valid) {
+                    wireless_.send(jwtl::net::Kind::Error, {});
+                    continue;
+                }
+                networkRevision_ = authority_->revision();
+                jwtl::net::PublicEvent event{networkRevision_, result};
+                wireless_.send(jwtl::net::Kind::Event, jwtl::net::encodeEvent(event));
+                wireless_.send(jwtl::net::Kind::View,
+                    jwtl::net::encodeView(game_.viewForPlayer(1, networkRevision_)));
+                for (int i = 0; i < 2; ++i) networkHandCounts_[i] = static_cast<int>(game_.players()[i].hand.size());
+                networkDrawCount_ = static_cast<int>(game_.drawPile().size());
+                jwtl::PlacementResult visible = result;
+                visible.replacementCardId = 0; // Rival's draw is never shown on the host display.
+                processPlacement(visible, SDL_Rect{200, 18, 112, 168});
+            } else {
+                wirelessMessage_ = "Mensaje inesperado del jugador";
+                leaveWireless(); screen_ = Screen::Wireless; return;
+            }
+        } else if (!networkGame_ && frame.kind == jwtl::net::Kind::Start) {
+            jwtl::NetworkView view;
+            if (!jwtl::net::decodeView(frame.data, view) || view.owner != 1
+                || view.revision != 0 || !game_.applyNetworkView(view)) {
+                wirelessMessage_ = "Estado inicial inválido"; leaveWireless(); screen_ = Screen::Wireless; return;
+            }
+            networkOwner_ = 1; networkGame_ = true; networkRevision_ = 0;
+            wirelessMessage_.clear();
+            networkDrawCount_ = view.drawCount;
+            networkHandCounts_[0] = view.handCounts[0]; networkHandCounts_[1] = view.handCounts[1];
+            cardFlights_.clear(); timelineHighlights_.clear();
+            for (auto& highlights : handHighlights_) highlights.clear();
+            feedbackUntil_ = 0; aiTurnDue_ = 0; resultRecorded_ = false;
+            resetGameSelection(); screen_ = Screen::Game;
+        } else if (networkGame_ && frame.kind == jwtl::net::Kind::Event) {
+            jwtl::net::PublicEvent event;
+            if (networkEventPending_ || !jwtl::net::decodeEvent(frame.data, event)
+                || event.revision != networkRevision_ + 1
+                || event.placement.playerIndex != game_.currentPlayerIndex()
+                || event.placement.timelineIndex > static_cast<int>(game_.timeline().size())
+                || event.placement.correct != jwtl::Game::canPlaceCard(event.placement.cardId,
+                    game_.timeline(), event.placement.timelineIndex)
+                || (event.placement.playerIndex != networkOwner_ && event.placement.replacementCardId != 0)
+                || (event.placement.correct && event.placement.replacementCardId != 0)) {
+                wirelessMessage_ = "Evento de partida inválido"; leaveWireless(); screen_ = Screen::Wireless; return;
+            }
+            if (event.placement.playerIndex == networkOwner_) {
+                const auto& hand = game_.players()[networkOwner_].hand;
+                if (std::find(hand.begin(), hand.end(), event.placement.cardId) == hand.end()) {
+                    wirelessMessage_ = "Carta propia inconsistente"; leaveWireless(); screen_ = Screen::Wireless; return;
+                }
+            }
+            networkEvent_ = event; networkEventPending_ = true;
+            networkWaitSince_ = now;
+        } else if (networkGame_ && frame.kind == jwtl::net::Kind::View) {
+            jwtl::NetworkView view;
+            if (!networkEventPending_ || !jwtl::net::decodeView(frame.data, view)
+                || view.owner != 1 || view.revision != networkEvent_.revision
+                || !game_.applyNetworkView(view)) {
+                wirelessMessage_ = "Vista de partida inválida"; leaveWireless(); screen_ = Screen::Wireless; return;
+            }
+            networkRevision_ = view.revision;
+            networkDrawCount_ = view.drawCount;
+            networkHandCounts_[0] = view.handCounts[0]; networkHandCounts_[1] = view.handCounts[1];
+            networkPending_ = false; networkEventPending_ = false;
+            auto result = networkEvent_.placement;
+            result.nextPlayerIndex = view.current;
+            processPlacement(result, result.playerIndex == networkOwner_
+                ? SDL_Rect{520, 410, 148, 224} : SDL_Rect{200, 18, 112, 168});
+        } else if (networkGame_ && frame.kind == jwtl::net::Kind::Error) {
+            networkPending_ = false;
+            wirelessMessage_ = "Jugada rechazada por el anfitrión";
+            selectingTimeline_ = false;
+        } else {
+            wirelessMessage_ = "Mensaje inesperado del anfitrión";
+            leaveWireless(); screen_ = Screen::Wireless; return;
+        }
+    }
+}
+
 void App::startConfiguredGame() {
     const auto& decks = jwtl::deckDefinitions();
     if (deckIndex_ < 0 || deckIndex_ >= static_cast<int>(decks.size())) {
@@ -2230,6 +3006,10 @@ void App::startConfiguredGame() {
         game_.setPlayerName(index, setupNames_[index]);
     }
     resultRecorded_ = false;
+    tutorialActive_ = false;
+    cardFlights_.clear();
+    timelineHighlights_.clear();
+    for (auto& highlights : handHighlights_) highlights.clear();
     feedbackUntil_ = 0;
     aiTurnDue_ = 0;
     resetGameSelection();
@@ -2249,6 +3029,10 @@ void App::resumeSavedGame() {
         return;
     }
     game_ = std::move(loaded);
+    tutorialActive_ = false;
+    cardFlights_.clear();
+    timelineHighlights_.clear();
+    for (auto& highlights : handHighlights_) highlights.clear();
     resultRecorded_ = false;
     resetGameSelection();
     if (game_.isGameOver()) {
@@ -2266,14 +3050,20 @@ void App::resetGameSelection() {
     inspectionArea_ = InspectionArea::None;
     inspectionIndex_ = 0;
     zoomCardId_ = 0;
+    zoomOrigin_ = InspectionArea::None;
+    zoomPlayerIndex_ = -1;
     zoomRevealYear_ = false;
-    timelineCenter_ = std::max(0, static_cast<int>(game_.timeline().size()) - 1);
+    // Keep a newly placed correct card visible for its post-feedback highlight.
+    if (timelineHighlights_.empty()) {
+        timelineCenter_ = std::max(0, static_cast<int>(game_.timeline().size()) - 1);
+    }
 }
 
 void App::attemptPlacement() {
     if (
         screen_ != Screen::Game
         || feedbackUntil_ != 0
+        || (networkGame_ && !networkCanPlay())
         || game_.players()[game_.currentPlayerIndex()].isAI
     ) {
         return;
@@ -2283,30 +3073,142 @@ void App::attemptPlacement() {
         return;
     }
     const int cardId = hand[selectedHandIndex_];
-    processPlacement(game_.placeCard(cardId, selectedTimelineSlot_));
+    if (tutorialActive_ && !jwtl::Game::canPlaceCard(cardId, game_.timeline(), selectedTimelineSlot_)) {
+        tutorialWrongSlot_ = true;
+        audio_.incorrect();
+        return;
+    }
+    const SDL_Rect sourceRect = handCardRect(static_cast<int>(hand.size()), selectedHandIndex_, true);
+    if (networkGame_ && networkOwner_ == 1) {
+        wirelessMessage_.clear();
+        networkPending_ = wireless_.send(jwtl::net::Kind::Move,
+            jwtl::net::encodeMove({networkRevision_, 1, cardId, selectedTimelineSlot_}));
+        networkWaitSince_ = SDL_GetTicks();
+        return;
+    }
+    const jwtl::PlacementResult result = networkGame_
+        ? authority_->place(0, {networkRevision_, 0, cardId, selectedTimelineSlot_})
+        : game_.placeCard(cardId, selectedTimelineSlot_);
+    if (networkGame_ && result.valid) {
+        networkRevision_ = authority_->revision();
+        jwtl::net::PublicEvent event{networkRevision_, result};
+        event.placement.replacementCardId = 0; // Guest cannot see host replacement.
+        wireless_.send(jwtl::net::Kind::Event, jwtl::net::encodeEvent(event));
+        wireless_.send(jwtl::net::Kind::View,
+            jwtl::net::encodeView(game_.viewForPlayer(1, networkRevision_)));
+        networkHandCounts_[0] = static_cast<int>(game_.players()[0].hand.size());
+        networkHandCounts_[1] = static_cast<int>(game_.players()[1].hand.size());
+        networkDrawCount_ = static_cast<int>(game_.drawPile().size());
+    }
+    if (tutorialActive_ && result.valid) {
+        tutorialWrongSlot_ = false;
+        tutorialStep_ = jwtl::ui::advanceTutorial(
+            tutorialStep_, jwtl::ui::TutorialAction::PlaceCorrectly
+        );
+    }
+    processPlacement(result, sourceRect);
 }
 
-void App::processPlacement(const jwtl::PlacementResult& result) {
+void App::startTutorial() {
+    constexpr std::uint32_t practiceSeed = 0x4a57544c;
+    if (!game_.start(jwtl::GameMode::Ai, "complete", 2, jwtl::AIDifficulty::Normal, practiceSeed)) {
+        return;
+    }
+    game_.setPlayerName(0, "Práctica");
+    game_.setPlayerName(1, "Rival oculto");
+    tutorialActive_ = true;
+    tutorialStep_ = jwtl::ui::TutorialStep::ChooseCard;
+    tutorialWrongSlot_ = false;
+    resultRecorded_ = false;
+    cardFlights_.clear();
+    timelineHighlights_.clear();
+    for (auto& highlights : handHighlights_) highlights.clear();
+    feedbackUntil_ = 0;
+    aiTurnDue_ = 0;
+    highlightLastTick_ = SDL_GetTicks();
+    resetGameSelection();
+    screen_ = Screen::Game;
+}
+
+void App::exitTutorial() {
+    if (!tutorialActive_) return;
+    returnToMenu();
+}
+
+void App::processPlacement(const jwtl::PlacementResult& result, const SDL_Rect& sourceRect) {
     if (!result.valid) {
         return;
     }
+    if (networkGame_) {
+        zoomCardId_ = 0;
+        zoomOrigin_ = InspectionArea::None;
+        zoomRevealYear_ = false;
+    }
+    const std::uint32_t now = SDL_GetTicks();
     lastPlacement_ = result;
-    feedbackUntil_ = SDL_GetTicks() + 1250;
+    feedbackUntil_ = now + (settings_.reduceMotion ? 480 : 800);
     aiTurnDue_ = 0;
     timelineCenter_ = std::max(0, result.timelineIndex);
     selectingTimeline_ = false;
     selectedHandIndex_ = 0;
+    if (!settings_.reduceMotion) {
+        const SDL_Rect discardRect{1144, 126, 112, 168};
+        const SDL_Rect slotRect = timelineSlotRect(
+            static_cast<int>(game_.timeline().size()), result.timelineIndex, timelineCenter_
+        );
+        if (result.correct) {
+            const SDL_Rect targetRect = timelineCardRect(
+                static_cast<int>(game_.timeline().size()), result.timelineIndex, timelineCenter_
+            );
+            cardFlights_.push_back({result.cardId, sourceRect, targetRect, now, 330, false});
+        } else {
+            cardFlights_.push_back({result.cardId, sourceRect, slotRect, now, 250, false});
+            cardFlights_.push_back({result.cardId, slotRect, discardRect, now + 250, 250, false});
+        }
+        if (!result.correct && result.replacementCardId != 0
+            && result.playerIndex >= 0 && result.playerIndex < static_cast<int>(game_.players().size())) {
+            const auto& ownerHand = game_.players()[result.playerIndex].hand;
+            const auto replacement = std::find(ownerHand.begin(), ownerHand.end(), result.replacementCardId);
+            if (replacement != ownerHand.end()) {
+                const int index = static_cast<int>(replacement - ownerHand.begin());
+                const SDL_Rect deckRect{24, 126, 112, 168};
+                const bool arrivesAsSelected = result.playerIndex == 0
+                    && index == selectedHandIndex_ && !game_.players()[result.playerIndex].isAI;
+                const SDL_Rect handRect = handCardRect(
+                    static_cast<int>(ownerHand.size()), index, arrivesAsSelected
+                );
+                cardFlights_.push_back({result.replacementCardId, deckRect, handRect, now + 500, 250, true});
+            }
+        }
+    }
+    if (result.correct) {
+        timelineHighlights_.push_back(CardHighlight{result.cardId});
+    }
+    if (result.replacementCardId != 0 && result.playerIndex >= 0
+        && result.playerIndex < static_cast<int>(handHighlights_.size())) {
+        handHighlights_[result.playerIndex].push_back(CardHighlight{result.replacementCardId});
+    }
     if (result.correct) audio_.correct();
     else audio_.incorrect();
-    if (sdMounted_) jwtl::saveGameFile(kGameSavePath, game_);
+    if (sdMounted_ && !tutorialActive_ && !networkGame_) jwtl::saveGameFile(kGameSavePath, game_);
 }
 
 void App::updateTimedState() {
     const std::uint32_t now = SDL_GetTicks();
+    updateCardHighlights(now);
+    cardFlights_.erase(std::remove_if(cardFlights_.begin(), cardFlights_.end(), [now](const CardFlight& flight) {
+        return static_cast<std::int32_t>(now - flight.beginsAt) >= static_cast<std::int32_t>(flight.duration);
+    }), cardFlights_.end());
     if (feedbackUntil_ != 0 && static_cast<std::int32_t>(now - feedbackUntil_) >= 0) {
         feedbackUntil_ = 0;
-        if (lastPlacement_.gameOver || game_.isGameOver()) {
+        if (tutorialActive_) {
+            screen_ = Screen::Game;
+            selectingTimeline_ = false;
+        } else if (lastPlacement_.gameOver || game_.isGameOver()) {
             finishCompletedGame();
+        } else if (networkGame_) {
+            screen_ = Screen::Game;
+            resetGameSelection();
         } else if (game_.mode() == jwtl::GameMode::Local) {
             screen_ = Screen::PassTurn;
         } else {
@@ -2318,17 +3220,26 @@ void App::updateTimedState() {
 
     if (
         screen_ == Screen::Game
+        && zoomCardId_ == 0
         && feedbackUntil_ == 0
         && aiTurnDue_ != 0
         && static_cast<std::int32_t>(now - aiTurnDue_) >= 0
     ) {
         aiTurnDue_ = 0;
-        processPlacement(game_.playAiTurn());
+        const auto& aiHand = game_.players()[game_.currentPlayerIndex()].hand;
+        const SDL_Rect aiSourceRect = handCardRect(static_cast<int>(aiHand.size()),
+            static_cast<int>(aiHand.size()) / 2, false);
+        processPlacement(game_.playAiTurn(), aiSourceRect);
     }
 }
 
 void App::finishCompletedGame() {
-    if (!resultRecorded_) {
+    if (tutorialActive_) {
+        tutorialStep_ = jwtl::ui::TutorialStep::Complete;
+        screen_ = Screen::Game;
+        return;
+    }
+    if (!resultRecorded_ && !networkGame_) {
         jwtl::recordCompletedGame(stats_, game_, static_cast<std::int64_t>(std::time(nullptr)));
         if (sdMounted_) {
             jwtl::saveStatsFile(kStatsSavePath, stats_);
@@ -2336,7 +3247,7 @@ void App::finishCompletedGame() {
         }
         resultRecorded_ = true;
     }
-    hasSavedGame_ = false;
+    if (!networkGame_) hasSavedGame_ = false;
     feedbackUntil_ = 0;
     aiTurnDue_ = 0;
     menuIndex_ = 0;
@@ -2346,6 +3257,7 @@ void App::finishCompletedGame() {
 void App::scheduleAiIfNeeded() {
     if (
         screen_ == Screen::Game
+        && !tutorialActive_
         && !game_.isGameOver()
         && game_.players()[game_.currentPlayerIndex()].isAI
     ) {
@@ -2354,15 +3266,41 @@ void App::scheduleAiIfNeeded() {
 }
 
 void App::returnToMenu() {
+    if (networkGame_ || wireless_.state() != jwtl::net::LdnWireless::State::Idle) leaveWireless();
+    tutorialActive_ = false;
+    tutorialWrongSlot_ = false;
+    cardFlights_.clear();
+    timelineHighlights_.clear();
+    for (auto& highlights : handHighlights_) highlights.clear();
+    tutorialStep_ = jwtl::ui::TutorialStep::ChooseCard;
     feedbackUntil_ = 0;
     aiTurnDue_ = 0;
     inspectionArea_ = InspectionArea::None;
     inspectionIndex_ = 0;
     zoomCardId_ = 0;
+    zoomOrigin_ = InspectionArea::None;
+    zoomPlayerIndex_ = -1;
     zoomRevealYear_ = false;
     screen_ = Screen::Menu;
     hasSavedGame_ = sdMounted_ && jwtl::fileExists(kGameSavePath);
     menuIndex_ = 0;
+}
+
+void App::saveSettings() {
+    settingsSaveFailed_ = !sdMounted_ || !jwtl::saveSettingsFile(kSettingsSavePath, settings_);
+}
+
+void App::changeSetting(int direction) {
+    if (direction == 0 || settingsFocus_ < 0 || settingsFocus_ > 2) return;
+    if (settingsFocus_ == 0) {
+        settings_.volume = std::max(0, std::min(10, settings_.volume + direction));
+        audio_.setVolume(settings_.volume);
+    } else if (settingsFocus_ == 1) {
+        settings_.largeText = !settings_.largeText;
+    } else {
+        settings_.reduceMotion = !settings_.reduceMotion;
+    }
+    saveSettings();
 }
 
 void App::beginRematch() {
@@ -2384,6 +3322,10 @@ void App::beginRematch() {
         game_.setPlayerName(index, names[index]);
     }
     resultRecorded_ = false;
+    tutorialActive_ = false;
+    cardFlights_.clear();
+    timelineHighlights_.clear();
+    for (auto& highlights : handHighlights_) highlights.clear();
     resetGameSelection();
     screen_ = Screen::Game;
     if (sdMounted_) {

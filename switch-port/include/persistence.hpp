@@ -22,6 +22,12 @@ struct PersistentStats {
     double accuracy() const;
 };
 
+struct UserSettings {
+    int volume = 7;  // 0..10
+    bool largeText = false;
+    bool reduceMotion = false;
+};
+
 bool loadStatsFile(const std::string& path, PersistentStats& stats);
 bool saveStatsFile(const std::string& path, const PersistentStats& stats);
 void recordCompletedGame(PersistentStats& stats, const Game& game, std::int64_t endedAtUnix);
@@ -30,5 +36,8 @@ bool loadGameFile(const std::string& path, Game& game);
 bool saveGameFile(const std::string& path, const Game& game);
 bool deleteGameFile(const std::string& path);
 bool fileExists(const std::string& path);
+
+bool loadSettingsFile(const std::string& path, UserSettings& settings);
+bool saveSettingsFile(const std::string& path, const UserSettings& settings);
 
 }  // namespace jwtl

@@ -2,20 +2,41 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/images/logo.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/icons/favicon-32.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="description" content="JW Timeline - Un juego de línea temporal bíblica" />
     <meta name="theme-color" content="#1a1a1a" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/images/logo.png" />
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>JW Timeline</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Fuentes servidas en local (subconjunto latino, OFL): sin llamadas a Google -->
+    <link rel="preload" href="/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/garamond.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/premium.css">
     <style>
+      @font-face {
+        font-family: 'Cinzel';
+        src: url('/fonts/cinzel.woff2') format('woff2');
+        font-weight: 400 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'EB Garamond';
+        src: url('/fonts/garamond.woff2') format('woff2');
+        font-weight: 400 600;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'EB Garamond';
+        src: url('/fonts/garamond-italic.woff2') format('woff2');
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+      }
       html, body, #root {
         min-height: 100%;
         width: 100%;
@@ -92,7 +113,7 @@
     <div id="root">
       <!-- Loading indicator while React initializes -->
       <div id="initial-loader" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center;">
-        <img src="/images/logo.png" alt="JW Timeline" style="width: 200px; margin-bottom: 20px; animation: pulse 2s infinite;">
+        <img src="/images/logo.webp" alt="JW Timeline" width="200" height="200" style="width: 200px; margin-bottom: 20px; animation: pulse 2s infinite;">
         <div style="color: #f0e6d2; font-size: 18px;">Cargando...</div>
       </div>
       <style>

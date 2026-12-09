@@ -1,5 +1,5 @@
-import { arrayRemove, arrayUnion, doc, setDoc, getDoc, collection, query, orderBy, limit, getDocs, serverTimestamp, Timestamp, where, updateDoc, onSnapshot } from 'firebase/firestore';
-import { signInAnonymously, onAuthStateChanged, User, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, browserLocalPersistence, setPersistence } from 'firebase/auth';
+import { arrayRemove, arrayUnion, deleteField, doc, setDoc, getDoc, collection, query, orderBy, limit, getDocs, serverTimestamp, Timestamp, where, updateDoc, onSnapshot } from 'firebase/firestore';
+import { signInAnonymously, onAuthStateChanged, User, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, sendPasswordResetEmail, browserLocalPersistence, setPersistence } from 'firebase/auth';
 import { Card } from '../types';
 import { statsService } from './statsService';
 import { profileService } from './profileService';
@@ -38,12 +38,21 @@ function buildSearchPrefixes(name: string): string[] {
   return Array.from(prefixes);
 }
 
+// Las reglas de Firestore limitan los nombres a 30 caracteres.
+export const MAX_PLAYER_NAME_LENGTH = 30;
+
+export function clampPlayerName(name: string | null | undefined, fallback = 'Jugador'): string {
+  const normalized = (name || '').trim().replace(/\s+/g, ' ').slice(0, MAX_PLAYER_NAME_LENGTH).trim();
+  return normalized || fallback;
+}
+
 async function writePublicProfile(userId: string, name: string, avatar?: string | null): Promise<void> {
+  const safeName = clampPlayerName(name);
   await setDoc(doc(db, 'publicProfiles', userId), {
     id: userId,
-    name: name.trim() || 'Jugador',
-    nameLower: normalizeSearchText(name || 'Jugador'),
-    searchPrefixes: buildSearchPrefixes(name || 'Jugador'),
+    name: safeName,
+    nameLower: normalizeSearchText(safeName),
+    searchPrefixes: buildSearchPrefixes(safeName),
     avatar: avatar || null,
     updatedAt: serverTimestamp(),
   }, { merge: true });
@@ -58,7 +67,6 @@ export interface OnlineUserProfile {
   name: string;
   nameLower?: string;
   searchPrefixes?: string[];
-  email?: string;
   avatar?: string;
   friends: string[];
   friendRequests: string[];
@@ -119,7 +127,6 @@ export interface OnlineUserStats extends OnlineStats {
 export interface FriendInfo {
   id: string;
   name: string;
-  email?: string;
   avatar?: string;
   online?: boolean;
 }
@@ -221,7 +228,7 @@ let authStateListeners: ((user: User | null) => void)[] = [];
 // Initialize auth listener
 onAuthStateChanged(auth, (user) => {
   currentUser = user;
-  console.log('[Firebase] Auth state changed:', user?.uid || 'signed out', user?.email || '');
+  console.log('[Firebase] Auth state changed:', user ? 'signed in' : 'signed out');
   // Notify all listeners
   authStateListeners.forEach(listener => listener(user));
 });
@@ -248,9 +255,7 @@ export const firebaseService = {
       currentUser = result.user;
 
       // Create user profile in Firestore
-      await this.createUserProfile(result.user.uid, displayName, email);
-
-      console.log('[Firebase] Registered with email:', email);
+      await this.createUserProfile(result.user.uid, displayName);
       return { success: true };
     } catch (error: any) {
       console.error('[Firebase] Registration error:', error);
@@ -271,7 +276,6 @@ export const firebaseService = {
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
       currentUser = result.user;
-      console.log('[Firebase] Signed in with email:', email);
       return { success: true };
     } catch (error: any) {
       console.error('[Firebase] Sign in error:', error);
@@ -287,6 +291,22 @@ export const firebaseService = {
     }
   },
 
+  // Envía el correo de recuperación de contraseña
+  async sendPasswordReset(email: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      return { success: true };
+    } catch (error: any) {
+      if (error?.code === 'auth/invalid-email' || error?.code === 'auth/missing-email') {
+        return { success: false, error: 'Escribe un email válido' };
+      }
+      // Por privacidad no se revela si el email existe o no.
+      if (error?.code === 'auth/user-not-found') return { success: true };
+      console.error('[Firebase] Password reset error:', error);
+      return { success: false, error: 'No se pudo enviar el correo. Inténtalo más tarde.' };
+    }
+  },
+
   // Sign in with Google
   async signInWithGoogle(): Promise<{ success: boolean; error?: string }> {
     try {
@@ -298,12 +318,10 @@ export const firebaseService = {
       if (!profile) {
         await this.createUserProfile(
           result.user.uid,
-          result.user.displayName || 'Jugador',
-          result.user.email || undefined
+          result.user.displayName || 'Jugador'
         );
       }
 
-      console.log('[Firebase] Signed in with Google:', result.user.email);
       return { success: true };
     } catch (error: any) {
       console.error('[Firebase] Google sign in error:', error);
@@ -388,15 +406,17 @@ export const firebaseService = {
 
   // ==================== PROFILE METHODS ====================
 
-  async createUserProfile(userId: string, name: string, email?: string): Promise<boolean> {
+  // El email no se copia a Firestore: Firebase Auth ya lo guarda y el
+  // documento users puede ser leído por amigos mutuos.
+  async createUserProfile(userId: string, rawName: string): Promise<boolean> {
     try {
+      const name = clampPlayerName(rawName);
       const userRef = doc(db, 'users', userId);
       await setDoc(userRef, {
         id: userId,
         name,
         nameLower: normalizeSearchText(name),
         searchPrefixes: buildSearchPrefixes(name),
-        email: email || null,
         avatar: null,
         friends: [],
         friendRequests: [],
@@ -412,7 +432,8 @@ export const firebaseService = {
     }
   },
 
-  async saveProfile(name: string, avatar?: string): Promise<boolean> {
+  async saveProfile(rawName: string, avatar?: string): Promise<boolean> {
+    const name = clampPlayerName(rawName);
     const userId = this.getCurrentUserId();
     if (!userId) {
       console.error('[Firebase] No user signed in');
@@ -422,7 +443,6 @@ export const firebaseService = {
     try {
       const userRef = doc(db, 'users', userId);
       const existing = await getDoc(userRef);
-      const email = this.getCurrentUserEmail();
 
       if (existing.exists()) {
         await setDoc(userRef, {
@@ -433,7 +453,7 @@ export const firebaseService = {
           updatedAt: serverTimestamp()
         }, { merge: true });
       } else {
-        await this.createUserProfile(userId, name, email || undefined);
+        await this.createUserProfile(userId, name);
       }
 
       await writePublicProfile(userId, name, avatar || null);
@@ -455,7 +475,13 @@ export const firebaseService = {
       const snapshot = await getDoc(userRef);
 
       if (snapshot.exists()) {
-        const profile = snapshot.data() as OnlineUserProfile;
+        const { email: legacyEmail, ...profile } = snapshot.data() as OnlineUserProfile & { email?: unknown };
+        if (legacyEmail !== undefined) {
+          // Perfiles antiguos guardaban el email en Firestore: se elimina.
+          updateDoc(userRef, { email: deleteField() }).catch(error => {
+            console.warn('[Firebase] No se pudo eliminar el email heredado:', error);
+          });
+        }
         if (!Array.isArray(profile.searchPrefixes)) {
           await setDoc(userRef, {
             nameLower: normalizeSearchText(profile.name || 'Jugador'),
@@ -819,7 +845,7 @@ export const firebaseService = {
 
       await setDoc(ref, {
         id: userId,
-        name: playerName || previous.name || 'Jugador',
+        name: clampPlayerName(playerName || previous.name),
         updatedAt: serverTimestamp(),
         allTime: buildBucket('allTime'),
         weekly: buildBucket('weekly'),
@@ -1206,8 +1232,8 @@ export const firebaseService = {
     if ('Notification' in window && Notification.permission === 'granted') {
       const notification = new Notification(title, {
         body,
-        icon: '/images/logo.png',
-        badge: '/images/logo.png',
+        icon: '/images/icons/icon-192.png',
+        badge: '/images/icons/icon-192.png',
         tag: 'jw-timeline',
         data
       });
@@ -1229,11 +1255,9 @@ getRedirectResult(auth)
       if (!profile) {
         await firebaseService.createUserProfile(
           result.user.uid,
-          result.user.displayName || 'Jugador',
-          result.user.email || undefined
+          result.user.displayName || 'Jugador'
         );
       }
-      console.log('[Firebase] Signed in with Google (redirect):', result.user.email);
     }
   })
   .catch((error: any) => {

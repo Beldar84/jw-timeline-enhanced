@@ -228,6 +228,60 @@ bool Game::setPlayerName(int playerIndex, const std::string& name) {
     return true;
 }
 
+NetworkView Game::viewForPlayer(int owner, std::uint32_t revision) const {
+    NetworkView view;
+    if (players_.size() != 2 || owner < 0 || owner > 1) return view;
+    view.revision = revision;
+    view.owner = owner;
+    view.current = currentPlayerIndex_;
+    view.winner = winnerIndex_;
+    view.drawCount = static_cast<int>(drawPile_.size());
+    for (int i = 0; i < 2; ++i) {
+        view.names[i] = players_[i].name;
+        view.handCounts[i] = static_cast<int>(players_[i].hand.size());
+    }
+    view.ownHand = players_[owner].hand;
+    view.timeline = timeline_;
+    view.discard = discardPile_;
+    return view;
+}
+
+bool Game::applyNetworkView(const NetworkView& view) {
+    const std::size_t cardLimit = allCards().size();
+    if (view.owner < 0 || view.owner > 1 || view.current < 0 || view.current > 1
+        || view.winner < -1 || view.winner > 1 || view.drawCount < 0
+        || static_cast<std::size_t>(view.drawCount) > cardLimit
+        || view.timeline.empty() || view.timeline.size() > cardLimit
+        || view.discard.size() > cardLimit || view.ownHand.size() > 4
+        || view.handCounts[0] < 0 || view.handCounts[1] < 0
+        || view.handCounts[0] > 4 || view.handCounts[1] > 4
+        || view.handCounts[view.owner] != static_cast<int>(view.ownHand.size())) return false;
+    std::set<int> seen;
+    for (const int id : view.timeline) if (!validCardId(id) || !seen.insert(id).second) return false;
+    for (const int id : view.discard) if (!validCardId(id) || !seen.insert(id).second) return false;
+    for (const int id : view.ownHand) if (!validCardId(id) || !seen.insert(id).second) return false;
+    if (seen.size() + static_cast<std::size_t>(view.drawCount)
+        + static_cast<std::size_t>(view.handCounts[1 - view.owner]) != cardLimit) return false;
+    for (std::size_t i = 1; i < view.timeline.size(); ++i) {
+        if (findCard(view.timeline[i - 1])->year > findCard(view.timeline[i])->year) return false;
+    }
+    if (view.winner >= 0) {
+        if (view.handCounts[view.winner] != 0 || view.current != view.winner) return false;
+    } else if (view.handCounts[0] == 0 || view.handCounts[1] == 0) return false;
+    for (const auto& name : view.names) if (name.empty() || name.size() > 48) return false;
+    mode_ = GameMode::Local;
+    deckId_ = "complete";
+    currentPlayerIndex_ = view.current;
+    winnerIndex_ = view.winner;
+    timeline_ = view.timeline;
+    discardPile_ = view.discard;
+    drawPile_.clear();
+    players_.assign(2, Player{});
+    for (int i = 0; i < 2; ++i) players_[i].name = view.names[i];
+    players_[view.owner].hand = view.ownHand;
+    return true;
+}
+
 bool Game::save(std::ostream& output) const {
     if (!output) {
         return false;

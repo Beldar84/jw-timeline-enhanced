@@ -63,7 +63,7 @@ const Timeline: React.FC<TimelineProps> = ({
   dragActive = false, highlightedCardId = null, disabled = false,
 }) => {
   const slotRefs = useRef<React.RefObject<HTMLButtonElement>[]>([]);
-  const cardRefs = useRef(new Map<number, React.RefObject<HTMLDivElement>>());
+  const cardRefs = useRef(new Map<number, React.RefObject<HTMLDivElement | null>>());
   const [expandedCardId, setExpandedCardId] = useState<number | null>(null);
   slotRefs.current = [...Array(cards.length + 1)].map(
     (_, i) => slotRefs.current[i] ?? createRef<HTMLButtonElement>()

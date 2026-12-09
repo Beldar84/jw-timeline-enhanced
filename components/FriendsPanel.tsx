@@ -275,9 +275,6 @@ const FriendsPanel: React.FC<FriendsPanelProps> = ({ onClose, onInviteFriend }) 
                         <Avatar name={friend.name} />
                         <div className="flex-1 min-w-0">
                           <p className="font-display font-semibold text-[15px] m-0 truncate" style={{ color: 'var(--ink)' }}>{friend.name}</p>
-                          {friend.email && (
-                            <p className="font-body text-xs m-0 truncate" style={{ color: '#a08a5c' }}>{friend.email}</p>
-                          )}
                         </div>
                         <div className="flex gap-1.5">
                           {onInviteFriend && (

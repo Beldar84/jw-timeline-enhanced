@@ -6,7 +6,18 @@ import {
   initializeTestEnvironment,
   RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  collection,
+  deleteField,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 import { afterAll, afterEach, beforeAll, describe, it } from 'vitest';
 
 const PROJECT_ID = 'jw-timeline-test';
@@ -174,5 +185,124 @@ describe('Firestore security rules', () => {
     await assertFails(updateDoc(doc(alice, 'turnBasedGames/game-1'), { status: 'completed' }));
     await assertSucceeds(setDoc(doc(alice, 'gameHistory/local-1'), { userId: 'alice', mode: 'local' }));
     await assertFails(setDoc(doc(alice, 'gameHistory/online-1'), { userId: 'alice', mode: 'realtime' }));
+  });
+
+  // ---- Regresiones de la auditoría (AUDITORIA.md, septiembre 2026) ----
+
+  it('blocks unilateral friendships and email harvesting (S-01)', async () => {
+    await seed('users/alice', { id: 'alice', email: 'alice@example.com', friends: [], friendRequests: [] });
+    await seed('users/mallory', { id: 'mallory', friends: [], friendRequests: [] });
+    const mallory = testEnvironment.authenticatedContext('mallory').firestore();
+
+    await assertFails(updateDoc(doc(mallory, 'users/mallory'), { friendRequests: ['alice'] }));
+    await assertFails(updateDoc(doc(mallory, 'users/alice'), { friends: ['mallory'] }));
+    await assertSucceeds(updateDoc(doc(mallory, 'users/mallory'), { friends: ['alice'] }));
+    await assertFails(getDoc(doc(mallory, 'users/alice')));
+  });
+
+  it('only lets a listed friend remove themselves (S-02)', async () => {
+    await seed('users/alice', { id: 'alice', friends: ['bob', 'carol'], friendRequests: [] });
+    const mallory = testEnvironment.authenticatedContext('mallory').firestore();
+    const bob = testEnvironment.authenticatedContext('bob').firestore();
+
+    await assertFails(updateDoc(doc(mallory, 'users/alice'), { friends: ['carol'] }));
+    await assertSucceeds(updateDoc(doc(bob, 'users/alice'), { friends: ['carol'] }));
+  });
+
+  it('adds exactly the requester to friend requests (S-07)', async () => {
+    await seed('users/alice', { id: 'alice', friends: [], friendRequests: ['mallory'] });
+    const mallory = testEnvironment.authenticatedContext('mallory').firestore();
+    const charlie = testEnvironment.authenticatedContext('charlie').firestore();
+
+    await assertFails(updateDoc(doc(mallory, 'users/alice'), { friendRequests: ['mallory', 'zed'] }));
+    await assertFails(updateDoc(doc(charlie, 'users/alice'), { friendRequests: ['mallory', 'zed'] }));
+    await assertSucceeds(updateDoc(doc(charlie, 'users/alice'), { friendRequests: ['mallory', 'charlie'] }));
+  });
+
+  it('lets owners drop the legacy email but never set it again', async () => {
+    await seed('users/alice', { id: 'alice', email: 'alice@example.com', friends: [], friendRequests: [] });
+    const alice = testEnvironment.authenticatedContext('alice').firestore();
+
+    await assertFails(updateDoc(doc(alice, 'users/alice'), { email: 'otro@example.com' }));
+    await assertSucceeds(updateDoc(doc(alice, 'users/alice'), { email: deleteField() }));
+    await assertFails(updateDoc(doc(alice, 'users/alice'), { email: 'alice@example.com' }));
+    await assertFails(updateDoc(doc(alice, 'users/alice'), { name: 'x'.repeat(31) }));
+  });
+
+  it('keeps the leaderboard coherent and rate limited (S-04)', async () => {
+    const bucket = (games: number, wins: number, best: number) => ({
+      periodKey: 'all',
+      gamesPlayed: games,
+      wins,
+      winRate: Math.round((wins / games) * 100),
+      currentStreak: best,
+      bestStreak: best,
+      score: wins * 100 + best * 10,
+    });
+    const entry = (games: number, wins: number, best: number) => ({
+      id: 'alice',
+      name: 'Alice',
+      updatedAt: serverTimestamp(),
+      allTime: bucket(games, wins, best),
+      weekly: { ...bucket(games, wins, best), periodKey: '2026-09-21' },
+      monthly: { ...bucket(games, wins, best), periodKey: '2026-09' },
+    });
+    const alice = testEnvironment.authenticatedContext('alice').firestore();
+    const anonymous = testEnvironment
+      .authenticatedContext('anon', { firebase: { sign_in_provider: 'anonymous' } })
+      .firestore();
+
+    await assertFails(setDoc(doc(alice, 'leaderboard/alice'), { ...entry(1, 1, 1), allTime: { ...bucket(1, 1, 1), score: 1e12 } }));
+    await assertFails(setDoc(doc(alice, 'leaderboard/alice'), entry(5, 5, 5)));
+    await assertFails(setDoc(doc(anonymous, 'leaderboard/anon'), { ...entry(1, 1, 1), id: 'anon' }));
+    await assertSucceeds(setDoc(doc(alice, 'leaderboard/alice'), entry(1, 1, 1)));
+    await assertFails(setDoc(doc(alice, 'leaderboard/alice'), entry(2, 2, 2)));
+  });
+
+  it('does not let a joining player rewrite the lobby (S-05)', async () => {
+    const lobby = {
+      id: 'JW-ABC234',
+      participantAuthIds: ['alice'],
+      createdBy: 'alice',
+      hostId: 'alice',
+      phase: 'LOBBY',
+      players: [{ id: 'alice', name: 'Alice', hand: [], isAI: false }],
+      message: 'Esperando a jugadores...',
+      updatedAt: 1,
+    };
+    await seed('realtimeGames/JW-ABC234', lobby);
+    const mallory = testEnvironment.authenticatedContext('mallory').firestore();
+
+    await assertFails(updateDoc(doc(mallory, 'realtimeGames/JW-ABC234'), {
+      participantAuthIds: ['alice', 'mallory'],
+      players: [
+        { id: 'alice', name: 'TRAMPOSO', hand: [], isAI: false },
+        { id: 'mallory', name: 'Mallory', hand: [], isAI: false },
+      ],
+    }));
+    await assertFails(updateDoc(doc(mallory, 'realtimeGames/JW-ABC234'), {
+      participantAuthIds: ['alice', 'mallory'],
+      players: [...lobby.players, { id: 'zed', name: 'Zed', hand: [], isAI: false }],
+    }));
+    await assertFails(setDoc(doc(mallory, 'realtimeGames/JW-NEW111'), {
+      participantAuthIds: ['mallory', 'alice'],
+      createdBy: 'mallory',
+      hostId: 'mallory',
+      phase: 'LOBBY',
+    }));
+  });
+
+  it('lets players list their turn-based games (F-01)', async () => {
+    await seed('turnBasedGames/game-1', { playerIds: ['alice', 'bob'], status: 'active', deck: [], playerHands: {} });
+    await seed('turnBasedGames/game-2', { playerIds: ['bob', 'carol'], status: 'active', deck: [], playerHands: {} });
+    const alice = testEnvironment.authenticatedContext('alice').firestore();
+
+    const snapshot = await assertSucceeds(getDocs(query(
+      collection(alice, 'turnBasedGames'),
+      where('playerIds', 'array-contains', 'alice'),
+      where('status', '==', 'active'),
+    )));
+    if (snapshot.size !== 1) throw new Error(`Se esperaba 1 partida y llegaron ${snapshot.size}`);
+    await assertFails(getDocs(collection(alice, 'turnBasedGames')));
   });
 });

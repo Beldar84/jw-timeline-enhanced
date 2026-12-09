@@ -26,6 +26,9 @@ import AuthPanel from './components/AuthPanel';
 import FriendsPanel from './components/FriendsPanel';
 import GameInvitationsPanel from './components/GameInvitationsPanel';
 import TurnBasedGamesPanel from './components/TurnBasedGamesPanel';
+import DlcPanel from './components/DlcPanel';
+// Carga las expansiones (DLC) activas en el mazo antes de la primera partida
+import './services/dlcService';
 import { gameService } from './services/gameService';
 import { firebaseService, TurnBasedGame } from './services/firebaseService';
 import { soundService } from './services/soundService';
@@ -129,6 +132,7 @@ const AppEnhanced: React.FC = () => {
   const [showAuth, setShowAuth] = useState(false);
   const [showFriends, setShowFriends] = useState(false);
   const [showTurnBasedGames, setShowTurnBasedGames] = useState(false);
+  const [showDlc, setShowDlc] = useState(false);
   const [isRegisteredUser, setIsRegisteredUser] = useState(firebaseService.isRegisteredUser());
   const [newAchievement, setNewAchievement] = useState<Achievement | null>(null);
   const [stats, setStats] = useState<PlayerStats>(statsService.loadStats());
@@ -568,7 +572,7 @@ const AppEnhanced: React.FC = () => {
       setGameMode('ai');
       setIsStudyMode(true);
       const profile = profileService.getProfile();
-      const playerName = profile.name || 'Estudiante';
+      const playerName = profile?.name || 'Estudiante';
       const aiName = BIBLICAL_AI_NAMES[Math.floor(Math.random() * BIBLICAL_AI_NAMES.length)];
       scheduleTimeout(() => {
         startGame([playerName, aiName], true, 'easy', true, ACTIVE_DECK_ID);
@@ -931,6 +935,7 @@ const AppEnhanced: React.FC = () => {
             onShowAuth={() => setShowAuth(true)}
             onShowFriends={() => setShowFriends(true)}
             onShowTurnBasedGames={() => setShowTurnBasedGames(true)}
+            onShowDlc={() => setShowDlc(true)}
           />
         );
       case GamePhase.SETUP:
@@ -1168,6 +1173,7 @@ const AppEnhanced: React.FC = () => {
           onClose={() => setShowTurnBasedGames(false)}
         />
       )}
+      {showDlc && <DlcPanel onClose={() => setShowDlc(false)} />}
       {newAchievement && (
         <AchievementNotification
           achievement={newAchievement}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "pack": {
+    "id": "taller-de-cartas",
+    "name": "Taller de cartas",
+    "description": "Borradores y ejemplos para diseñar nuevas cartas.",
+    "icon": "🌳",
+    "color": "gold"
+  },
+  "cards": [
+    {
+      "id": 113,
+      "name": "Carta de ejemplo",
+      "year": -1750,
+      "bibleRef": "Génesis 39:1",
+      "source": "Ejemplo de uso del editor: ilustración tomada de una carta del mazo base. Sustituye los datos y la imagen para crear tu acontecimiento.",
+      "art": {
+        "file": "art/113.webp",
+        "width": 508,
+        "height": 768,
+        "uploadedAt": "2026-10-29T13:20:32.869Z",
+        "crop": {
+          "zoom": 1.3000000000000003,
+          "offsetX": 0,
+          "offsetY": -0.6000000000000001
+        }
+      }
+    }
+  ],
+  "publishedVersion": 0
+}

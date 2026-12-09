@@ -35,10 +35,33 @@ const AuthPanel: React.FC<AuthPanelProps> = ({ onClose, onSuccess }) => {
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const handleForgotPassword = async () => {
+    soundService.playClick();
+    setError(null);
+    setNotice(null);
+    if (!email.trim()) {
+      setError('Escribe tu email y vuelve a pulsar «¿Olvidaste tu contraseña?»');
+      return;
+    }
+    setLoading(true);
+    try {
+      const result = await firebaseService.sendPasswordReset(email);
+      if (result.success) {
+        setNotice('Si existe una cuenta con ese email, recibirás un enlace para cambiar la contraseña.');
+      } else {
+        setError(result.error || 'No se pudo enviar el correo');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
     soundService.playClick();
 
@@ -108,6 +131,7 @@ const AuthPanel: React.FC<AuthPanelProps> = ({ onClose, onSuccess }) => {
     soundService.playClick();
     setMode(mode === 'login' ? 'register' : 'login');
     setError(null);
+    setNotice(null);
   };
 
   return (
@@ -128,7 +152,7 @@ const AuthPanel: React.FC<AuthPanelProps> = ({ onClose, onSuccess }) => {
           {mode === 'register' && (
             <div>
               <label htmlFor="auth-name" className={labelClass} style={labelStyle}>NOMBRE DE JUGADOR</label>
-              <input id="auth-name" type="text" value={displayName} required disabled={loading}
+              <input id="auth-name" type="text" value={displayName} required maxLength={20} disabled={loading}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Tu nombre" style={inputStyle} />
             </div>
@@ -146,6 +170,13 @@ const AuthPanel: React.FC<AuthPanelProps> = ({ onClose, onSuccess }) => {
             <input id="auth-password" type="password" value={password} required minLength={6} disabled={loading}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••" style={inputStyle} />
+            {mode === 'login' && (
+              <button type="button" onClick={handleForgotPassword} disabled={loading}
+                className="block ml-auto mt-1.5 font-body italic text-[13px] cursor-pointer disabled:opacity-50"
+                style={{ background: 'none', border: 'none', padding: 0, color: 'var(--gold-dark)' }}>
+                ¿Olvidaste tu contraseña?
+              </button>
+            )}
           </div>
 
           {mode === 'register' && (
@@ -155,6 +186,13 @@ const AuthPanel: React.FC<AuthPanelProps> = ({ onClose, onSuccess }) => {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••" style={inputStyle} />
             </div>
+          )}
+
+          {notice && (
+            <p role="status" className="font-body italic text-[13.5px] m-0 px-3.5 py-2.5"
+              style={{ border: '1px solid rgba(74,110,52,.4)', background: 'rgba(74,110,52,.08)', color: '#3f5f2c' }}>
+              {notice}
+            </p>
           )}
 
           {error && (

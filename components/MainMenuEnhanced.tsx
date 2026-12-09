@@ -3,6 +3,7 @@ import RulesModal from './RulesModal';
 import { soundService } from '../services/soundService';
 import { profileService } from '../services/profileService';
 import { firebaseService } from '../services/firebaseService';
+import { dlcService } from '../services/dlcService';
 
 // ============================================================
 // JW Timeline — MainMenu premium (diseño 2a)
@@ -24,6 +25,7 @@ interface MainMenuEnhancedProps {
   onShowFriends: () => void;
   onShowTurnBasedGames?: () => void;
   onShowRules?: () => void;
+  onShowDlc?: () => void;
 }
 
 /* ---------- Iconos de línea (stroke #8a6a2a) ---------- */
@@ -49,6 +51,13 @@ const IconGlobe = () => (
 const IconBook = () => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 5c-2-1.5-4.5-2-8-2v16c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V3c-3.5 0-6 .5-8 2z" /><line x1="12" y1="5" x2="12" y2="21" />
+  </svg>
+);
+const IconPacks = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="5" width="10" height="14" rx="1.5" />
+    <path d="M8 3h9.5A1.5 1.5 0 0 1 19 4.5V17" />
+    <line x1="9" y1="9.5" x2="9" y2="14.5" /><line x1="6.5" y1="12" x2="11.5" y2="12" />
   </svg>
 );
 const IconChart = () => (
@@ -95,11 +104,24 @@ const MODES: { mode: 'local' | 'ai' | 'online' | 'study'; icon: React.ReactNode;
 
 const MainMenuEnhanced: React.FC<MainMenuEnhancedProps> = ({
   onSelectMode, onShowStats, onShowTutorial, onShowProfile, onShowLeaderboard,
-  onShowSoundSettings, onShowAuth, onShowFriends, onShowTurnBasedGames,
+  onShowSoundSettings, onShowAuth, onShowFriends, onShowTurnBasedGames, onShowDlc,
 }) => {
   const [showRules, setShowRules] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [pendingTurnGames, setPendingTurnGames] = useState(0);
+  const [dlcNews, setDlcNews] = useState(0);
+  const [dlcActiveCards, setDlcActiveCards] = useState(() => dlcService.getActiveCardCount());
+
+  // Aviso de expansiones nuevas o actualizadas
+  useEffect(() => {
+    const refresh = () => {
+      setDlcNews(dlcService.countNews());
+      setDlcActiveCards(dlcService.getActiveCardCount());
+    };
+    const unsubscribe = dlcService.subscribe(refresh);
+    dlcService.fetchCatalog().catch(() => { /* sin conexión: se muestra lo descargado */ });
+    return () => { unsubscribe(); };
+  }, []);
 
   const profile = profileService.getProfileSummary();
 
@@ -219,6 +241,28 @@ const MainMenuEnhanced: React.FC<MainMenuEnhancedProps> = ({
               </button>
             ))}
           </div>
+
+          {/* Expansiones (DLC) */}
+          {onShowDlc && (
+            <button onClick={click(onShowDlc)}
+              className="flex items-center gap-3.5 mt-3 py-3 px-3 rounded-sm text-left cursor-pointer transition-colors hover:bg-[rgba(201,162,39,.12)]"
+              style={{ background: 'none', border: '1px solid rgba(120,94,48,.25)' }}>
+              <IconPacks />
+              <span className="flex-1 min-w-0">
+                <span className="block font-display font-semibold text-[15.5px] tracking-wide" style={{ color: 'var(--ink)' }}>Expansiones</span>
+                <span className="block font-body text-[14px] truncate" style={{ color: '#7c6a48' }}>
+                  {dlcActiveCards > 0 ? `${dlcActiveCards} cartas extra en tu mazo` : 'Descarga paquetes de cartas nuevas'}
+                </span>
+              </span>
+              {dlcNews > 0 && (
+                <span className="font-display text-[11px] tracking-wider px-2 py-1 rounded-sm flex-shrink-0"
+                  style={{ background: '#a8853c', color: '#f2e8d5' }}>
+                  {dlcNews === 1 ? 'NUEVO' : `${dlcNews} NUEVOS`}
+                </span>
+              )}
+              <IconChevron />
+            </button>
+          )}
 
           {/* Reglas */}
           <p className="text-center mt-5 mb-0">

@@ -1,0 +1,3098 @@
+{
+  "App.tsx": {
+    "mtime": 1790434198.6829777,
+    "seen": 1790435195.235363,
+    "ast_hash": "4ef0cb3d631f97cf5a9e08338d36ea5e",
+    "semantic_hash": ""
+  },
+  "components/AIHand.tsx": {
+    "mtime": 1783583786.7710278,
+    "seen": 1790335171.8359206,
+    "ast_hash": "49ac7cf26d978c0fea971870b6b758dc",
+    "semantic_hash": "49ac7cf26d978c0fea971870b6b758dc"
+  },
+  "components/AISetup.tsx": {
+    "mtime": 1783625393.6360748,
+    "seen": 1790335171.8359218,
+    "ast_hash": "5c175d0d6547d0c3d2279f335c14b19e",
+    "semantic_hash": "5c175d0d6547d0c3d2279f335c14b19e"
+  },
+  "components/AchievementNotification.tsx": {
+    "mtime": 1783583786.7712247,
+    "seen": 1790335171.8359225,
+    "ast_hash": "08aeb0d1854fe1e72d532da0de349f9d",
+    "semantic_hash": "08aeb0d1854fe1e72d532da0de349f9d"
+  },
+  "components/AnimationLayerEnhanced.tsx": {
+    "mtime": 1783665681.9905422,
+    "seen": 1790335171.8359232,
+    "ast_hash": "498c664b3e00de0bf7b972f19cf537a2",
+    "semantic_hash": "498c664b3e00de0bf7b972f19cf537a2"
+  },
+  "components/AuthPanel.tsx": {
+    "mtime": 1790433613.1376128,
+    "seen": 1790435195.235373,
+    "ast_hash": "fc9caeca31ef63c6cac1c3bfe43ac703",
+    "semantic_hash": ""
+  },
+  "components/Card.tsx": {
+    "mtime": 1783666737.9751797,
+    "seen": 1790335171.835925,
+    "ast_hash": "369f8f51a8ce9eeabdf0d908e7ac1d09",
+    "semantic_hash": "369f8f51a8ce9eeabdf0d908e7ac1d09"
+  },
+  "components/DeckSelector.tsx": {
+    "mtime": 1783684831.8930426,
+    "seen": 1790335171.8359258,
+    "ast_hash": "2d80d66963cf6024fe4e3cf96caba76f",
+    "semantic_hash": "2d80d66963cf6024fe4e3cf96caba76f"
+  },
+  "components/FeedbackMessage.tsx": {
+    "mtime": 1783868918.9256732,
+    "seen": 1790335171.8359263,
+    "ast_hash": "991a400cfeaf2e1ad8a5611c1c6ce48e",
+    "semantic_hash": "991a400cfeaf2e1ad8a5611c1c6ce48e"
+  },
+  "components/FriendsPanel.tsx": {
+    "mtime": 1790433599.621921,
+    "seen": 1790435195.2353783,
+    "ast_hash": "449c2dfb7f6dca8f82056542e0500220",
+    "semantic_hash": ""
+  },
+  "components/GameBoard.tsx": {
+    "mtime": 1783868330.7449179,
+    "seen": 1790335171.835928,
+    "ast_hash": "d0c6c74fc28acff398cb761e39b22783",
+    "semantic_hash": "d0c6c74fc28acff398cb761e39b22783"
+  },
+  "components/GameInvitationsPanel.tsx": {
+    "mtime": 1783867164.8476622,
+    "seen": 1790335171.835929,
+    "ast_hash": "24d6d2718a3f5ff440945043ad9e13e6",
+    "semantic_hash": "24d6d2718a3f5ff440945043ad9e13e6"
+  },
+  "components/GameOver.tsx": {
+    "mtime": 1783868940.0856218,
+    "seen": 1790335171.8359296,
+    "ast_hash": "499624dcdeefdb6e40fd7dffd19a00f9",
+    "semantic_hash": "499624dcdeefdb6e40fd7dffd19a00f9"
+  },
+  "components/GameSetup.tsx": {
+    "mtime": 1783613100.2533894,
+    "seen": 1790335171.8359303,
+    "ast_hash": "e43db7a9317860d65af88b6b85ca33f9",
+    "semantic_hash": "e43db7a9317860d65af88b6b85ca33f9"
+  },
+  "components/LeaderboardPanel.tsx": {
+    "mtime": 1783858005.208934,
+    "seen": 1790335171.8359308,
+    "ast_hash": "473337833083a465be5126456c286751",
+    "semantic_hash": "473337833083a465be5126456c286751"
+  },
+  "components/MainMenuEnhanced.tsx": {
+    "mtime": 1790434992.3009276,
+    "seen": 1790435195.2353828,
+    "ast_hash": "0f165317e4349538fb473fa4b8bd8f4a",
+    "semantic_hash": ""
+  },
+  "components/OnlineLeaderboardPanel.tsx": {
+    "mtime": 1783583786.9459007,
+    "seen": 1790335171.8359325,
+    "ast_hash": "353d7cdc00366b92b811a1234c168cc7",
+    "semantic_hash": "353d7cdc00366b92b811a1234c168cc7"
+  },
+  "components/OnlineLobby.tsx": {
+    "mtime": 1783610000.9110415,
+    "seen": 1790335171.8359332,
+    "ast_hash": "9c392327c4029b272329ebf093882d6b",
+    "semantic_hash": "9c392327c4029b272329ebf093882d6b"
+  },
+  "components/OnlineSetup.tsx": {
+    "mtime": 1783685046.07931,
+    "seen": 1790335171.835934,
+    "ast_hash": "a969b0718648525b2efe8005ce972687",
+    "semantic_hash": "a969b0718648525b2efe8005ce972687"
+  },
+  "components/PlayerHand.tsx": {
+    "mtime": 1790433724.8821929,
+    "seen": 1790435195.235386,
+    "ast_hash": "e244fc7c0ba706d2d42c87426e76295c",
+    "semantic_hash": ""
+  },
+  "components/ProfilePanel.tsx": {
+    "mtime": 1783858827.3631034,
+    "seen": 1790335171.835935,
+    "ast_hash": "f922ccb8ceb9e43d0b0472a07d2a1125",
+    "semantic_hash": "f922ccb8ceb9e43d0b0472a07d2a1125"
+  },
+  "components/RulesModal.tsx": {
+    "mtime": 1783610000.9151208,
+    "seen": 1790335171.835936,
+    "ast_hash": "378e1e1af168340b2d1bf331c1384746",
+    "semantic_hash": "378e1e1af168340b2d1bf331c1384746"
+  },
+  "components/SoundControls.tsx": {
+    "mtime": 1783610000.916617,
+    "seen": 1790335171.835938,
+    "ast_hash": "ddde2a94f0ecb12dd6ccf4d2bad3ff4a",
+    "semantic_hash": "ddde2a94f0ecb12dd6ccf4d2bad3ff4a"
+  },
+  "components/StatsPanel.tsx": {
+    "mtime": 1783610000.9185617,
+    "seen": 1790335171.835939,
+    "ast_hash": "6f3c1ad4d15cd2115ec51bfaafe6ea4b",
+    "semantic_hash": "6f3c1ad4d15cd2115ec51bfaafe6ea4b"
+  },
+  "components/Timeline.tsx": {
+    "mtime": 1790433724.8844588,
+    "seen": 1790435195.2353897,
+    "ast_hash": "4498f67864654261c083a97c76c8d3ab",
+    "semantic_hash": ""
+  },
+  "components/TurnBasedGamesPanel.tsx": {
+    "mtime": 1783686192.597754,
+    "seen": 1790335171.8359401,
+    "ast_hash": "8ea69fbf119493fe8bc6edda6145ae6f",
+    "semantic_hash": "8ea69fbf119493fe8bc6edda6145ae6f"
+  },
+  "components/TurnTransition.tsx": {
+    "mtime": 1783613120.8574386,
+    "seen": 1790335171.8359408,
+    "ast_hash": "7de92e9ffeaf3cfd30e2d7a06bce8b60",
+    "semantic_hash": "7de92e9ffeaf3cfd30e2d7a06bce8b60"
+  },
+  "components/Tutorial.tsx": {
+    "mtime": 1790433792.669155,
+    "seen": 1790435195.235392,
+    "ast_hash": "e215c4c18c09b631c0d5bba603e66520",
+    "semantic_hash": ""
+  },
+  "components/icons.tsx": {
+    "mtime": 1783583786.9473736,
+    "seen": 1790335171.8359425,
+    "ast_hash": "1a8c22e4cce967338dcd16913475a680",
+    "semantic_hash": "1a8c22e4cce967338dcd16913475a680"
+  },
+  "data/cards.ts": {
+    "mtime": 1790433792.6680508,
+    "seen": 1790435195.2353935,
+    "ast_hash": "5a5cea7df9a3236fe2cb5c9cf7ad9382",
+    "semantic_hash": ""
+  },
+  "firebase.json": {
+    "mtime": 1783668592.5584595,
+    "seen": 1790335171.8359458,
+    "ast_hash": "d91909855f01a7e33390095591cd4308",
+    "semantic_hash": "d91909855f01a7e33390095591cd4308"
+  },
+  "firestore.indexes.json": {
+    "mtime": 1790437941.445175,
+    "seen": 1790448400.6266837,
+    "ast_hash": "418d336c407e9a0e4095fa489165712c",
+    "semantic_hash": "418d336c407e9a0e4095fa489165712c"
+  },
+  "firestore.rules.test.ts": {
+    "mtime": 1790433552.658469,
+    "seen": 1790435195.235396,
+    "ast_hash": "ab83631ae1d4342f0c54dabac779cb8b",
+    "semantic_hash": ""
+  },
+  "functions/package.json": {
+    "mtime": 1783686967.9517038,
+    "seen": 1790335171.8359478,
+    "ast_hash": "7d450df1ec77cae69b99d03031afa1d2",
+    "semantic_hash": "7d450df1ec77cae69b99d03031afa1d2"
+  },
+  "functions/src/gameLogic.test.ts": {
+    "mtime": 1783668592.4249666,
+    "seen": 1790335171.8359485,
+    "ast_hash": "9e9cb0eac04ea05f67804c3204a03a10",
+    "semantic_hash": "9e9cb0eac04ea05f67804c3204a03a10"
+  },
+  "functions/src/gameLogic.ts": {
+    "mtime": 1783685772.268142,
+    "seen": 1790335171.835949,
+    "ast_hash": "b5fb456ec8bde8c47ce4201aee479d2e",
+    "semantic_hash": "b5fb456ec8bde8c47ce4201aee479d2e"
+  },
+  "functions/src/index.ts": {
+    "mtime": 1790433640.4746034,
+    "seen": 1790435195.2353988,
+    "ast_hash": "ab9e867e11c089ce5ce80dc28523cc3e",
+    "semantic_hash": ""
+  },
+  "functions/tsconfig.json": {
+    "mtime": 1783685187.2224689,
+    "seen": 1790335171.8359506,
+    "ast_hash": "e714f7a952f76bca14792c1ed04b240f",
+    "semantic_hash": "e714f7a952f76bca14792c1ed04b240f"
+  },
+  "functions/vitest.config.ts": {
+    "mtime": 1783686968.08985,
+    "seen": 1790335171.8359513,
+    "ast_hash": "3078cca75f9d9269b401981584daa7fd",
+    "semantic_hash": "3078cca75f9d9269b401981584daa7fd"
+  },
+  "index.tsx": {
+    "mtime": 1783666448.0359807,
+    "seen": 1790335171.835952,
+    "ast_hash": "78c132e0beef979e8ee53140220fc73c",
+    "semantic_hash": "78c132e0beef979e8ee53140220fc73c"
+  },
+  "outputs/jw-timeline-investigacion/build_workbook.mjs": {
+    "mtime": 1783838732.236844,
+    "seen": 1790335171.8359532,
+    "ast_hash": "a0e0379cdbbcf46bf2d330bbeeb90c6e",
+    "semantic_hash": "a0e0379cdbbcf46bf2d330bbeeb90c6e"
+  },
+  "outputs/jw-timeline-investigacion/cartas_existentes.json": {
+    "mtime": 1783838502.477975,
+    "seen": 1790335171.835954,
+    "ast_hash": "fe41f48b8b6f5a23a2805eb58f5014f5",
+    "semantic_hash": "fe41f48b8b6f5a23a2805eb58f5014f5"
+  },
+  "outputs/jw-timeline-investigacion/extract_sources.py": {
+    "mtime": 1783838652.9413495,
+    "seen": 1790335171.8359547,
+    "ast_hash": "cc5867a3f80b0b90daa6054a05455a62",
+    "semantic_hash": "cc5867a3f80b0b90daa6054a05455a62"
+  },
+  "outputs/jw-timeline-investigacion/fechas_jw_extraidas.json": {
+    "mtime": 1783838655.9777057,
+    "seen": 1790335171.8359554,
+    "ast_hash": "3820f35d139b6eee7851aca4b9e9beb3",
+    "semantic_hash": "3820f35d139b6eee7851aca4b9e9beb3"
+  },
+  "outputs/jw-timeline-investigacion/inspect_workbook.mjs": {
+    "mtime": 1783838497.5725076,
+    "seen": 1790335171.8359559,
+    "ast_hash": "39052f675d3abb612118e6bdd5a8603f",
+    "semantic_hash": "39052f675d3abb612118e6bdd5a8603f"
+  },
+  "package.json": {
+    "mtime": 1790434724.7796495,
+    "seen": 1790435195.2354064,
+    "ast_hash": "d312e05e05313b4e2b783bcb98987410",
+    "semantic_hash": ""
+  },
+  "public/sw.js": {
+    "mtime": 1790433873.2964594,
+    "seen": 1790435195.235408,
+    "ast_hash": "5b395f2f2315e50983e21344d08c54c6",
+    "semantic_hash": ""
+  },
+  "services/deckService.test.ts": {
+    "mtime": 1790434224.4171996,
+    "seen": 1790435195.2354088,
+    "ast_hash": "31154246120c7307e3efa0889402edf0",
+    "semantic_hash": ""
+  },
+  "services/deckService.ts": {
+    "mtime": 1790434065.2464318,
+    "seen": 1790435195.2354095,
+    "ast_hash": "e5062a3c35c7f172b1d5796ce96045ff",
+    "semantic_hash": ""
+  },
+  "services/firebaseClient.ts": {
+    "mtime": 1790447179.1078868,
+    "seen": 1790448400.626703,
+    "ast_hash": "f2f17e979a27be3770a58c1c7482f1b8",
+    "semantic_hash": ""
+  },
+  "services/firebaseService.ts": {
+    "mtime": 1790433792.6710925,
+    "seen": 1790435195.235414,
+    "ast_hash": "7a5db725f38a3408715e7fa8c39ee754",
+    "semantic_hash": ""
+  },
+  "services/gameService.ts": {
+    "mtime": 1790437958.0609205,
+    "seen": 1790448400.626705,
+    "ast_hash": "7dccb9cb4ea6f79476d2de15d169e07b",
+    "semantic_hash": ""
+  },
+  "services/gameStateService.test.ts": {
+    "mtime": 1783665941.9878283,
+    "seen": 1790335171.8359618,
+    "ast_hash": "e08ab52a9b9686421351e7e554d52136",
+    "semantic_hash": "e08ab52a9b9686421351e7e554d52136"
+  },
+  "services/gameStateService.ts": {
+    "mtime": 1783665621.3661864,
+    "seen": 1790335171.8359625,
+    "ast_hash": "6aad34a64d6108dda1fe9a1d798aba8b",
+    "semantic_hash": "6aad34a64d6108dda1fe9a1d798aba8b"
+  },
+  "services/leaderboardService.test.ts": {
+    "mtime": 1783685258.4329786,
+    "seen": 1790335171.8359632,
+    "ast_hash": "9550d53186af3c50e533523042624dac",
+    "semantic_hash": "9550d53186af3c50e533523042624dac"
+  },
+  "services/leaderboardService.ts": {
+    "mtime": 1783685237.4692967,
+    "seen": 1790335171.835964,
+    "ast_hash": "dbb9efd2c05f511199ba8aaf659d6964",
+    "semantic_hash": "dbb9efd2c05f511199ba8aaf659d6964"
+  },
+  "services/profileService.ts": {
+    "mtime": 1783585484.212349,
+    "seen": 1790335171.8359647,
+    "ast_hash": "0734b6102e1a87cf53619f5d3aef937d",
+    "semantic_hash": "0734b6102e1a87cf53619f5d3aef937d"
+  },
+  "services/soundService.ts": {
+    "mtime": 1783666899.1103222,
+    "seen": 1790335171.8359654,
+    "ast_hash": "c66b3eeb3c4ed6953c78bc5b9eb161b5",
+    "semantic_hash": "c66b3eeb3c4ed6953c78bc5b9eb161b5"
+  },
+  "services/statsService.test.ts": {
+    "mtime": 1783684953.4261897,
+    "seen": 1790335171.8359659,
+    "ast_hash": "02b759cf61791555e9d0288d13fb692b",
+    "semantic_hash": "02b759cf61791555e9d0288d13fb692b"
+  },
+  "services/statsService.ts": {
+    "mtime": 1783684924.950476,
+    "seen": 1790335171.835967,
+    "ast_hash": "459f603115103bbdbfb0a4fc0ab1e3e9",
+    "semantic_hash": "459f603115103bbdbfb0a4fc0ab1e3e9"
+  },
+  "switch-port/include/card_data.hpp": {
+    "mtime": 1784834059.3515317,
+    "seen": 1790335171.8359678,
+    "ast_hash": "0fa403b0ea7f60daeb72cbedd31d7e18",
+    "semantic_hash": "0fa403b0ea7f60daeb72cbedd31d7e18"
+  },
+  "switch-port/include/game.hpp": {
+    "mtime": 1792966969.668654,
+    "seen": 1792967537.966353,
+    "ast_hash": "752256289ca13f4020238d4abd14d80f",
+    "semantic_hash": ""
+  },
+  "switch-port/include/persistence.hpp": {
+    "mtime": 1792966069.1113074,
+    "seen": 1792967537.966356,
+    "ast_hash": "bab93e3d239c08dc926158425bf8c558",
+    "semantic_hash": ""
+  },
+  "switch-port/source/card_data.cpp": {
+    "mtime": 1784834655.8793395,
+    "seen": 1790335171.8359704,
+    "ast_hash": "351f786431dd226eb5e3d0a393c1cfdb",
+    "semantic_hash": "351f786431dd226eb5e3d0a393c1cfdb"
+  },
+  "switch-port/source/game.cpp": {
+    "mtime": 1792967181.2128258,
+    "seen": 1792967537.966358,
+    "ast_hash": "f990fd7685b8d0ed170214186f41f7de",
+    "semantic_hash": ""
+  },
+  "switch-port/source/main.cpp": {
+    "mtime": 1792967504.348634,
+    "seen": 1792967537.9663591,
+    "ast_hash": "8ad5dd559efbe61cdcd7ababec7ee387",
+    "semantic_hash": ""
+  },
+  "switch-port/source/persistence.cpp": {
+    "mtime": 1792966630.407829,
+    "seen": 1792967537.96636,
+    "ast_hash": "79ac63239996b519a2e393e0ebada6e5",
+    "semantic_hash": ""
+  },
+  "switch-port/tests/core_tests.cpp": {
+    "mtime": 1792966635.493276,
+    "seen": 1792967537.966361,
+    "ast_hash": "4585fc1a10d110fe5753905554e6d536",
+    "semantic_hash": ""
+  },
+  "switch-port/tools/build-with-docker.sh": {
+    "mtime": 1784834777.2927594,
+    "seen": 1790335171.8359742,
+    "ast_hash": "e36f36e7d5feead0667bfefe6790ebb0",
+    "semantic_hash": "e36f36e7d5feead0667bfefe6790ebb0"
+  },
+  "switch-port/tools/generate_card_data.mjs": {
+    "mtime": 1784834059.9533098,
+    "seen": 1790335171.8359752,
+    "ast_hash": "586a17f437e1e1d91ac54c46b91b8de8",
+    "semantic_hash": "586a17f437e1e1d91ac54c46b91b8de8"
+  },
+  "tsconfig.json": {
+    "mtime": 1790433720.882036,
+    "seen": 1790435195.2354412,
+    "ast_hash": "448036e3b6a2602a1057917b94bc3e4d",
+    "semantic_hash": ""
+  },
+  "types.ts": {
+    "mtime": 1783857909.926188,
+    "seen": 1790335171.8359764,
+    "ast_hash": "93849a41e6a252fb3cb94c3d668a3136",
+    "semantic_hash": "93849a41e6a252fb3cb94c3d668a3136"
+  },
+  "utils/drawReplacementCard.test.ts": {
+    "mtime": 1783665941.7258222,
+    "seen": 1790335171.8359773,
+    "ast_hash": "e41969cb17f902e1def18e3c6c36e6f7",
+    "semantic_hash": "e41969cb17f902e1def18e3c6c36e6f7"
+  },
+  "utils/drawReplacementCard.ts": {
+    "mtime": 1783665621.1043422,
+    "seen": 1790335171.835978,
+    "ast_hash": "23b84ff229f46118d48ab4807a62ceee",
+    "semantic_hash": "23b84ff229f46118d48ab4807a62ceee"
+  },
+  "utils/shuffle.ts": {
+    "mtime": 1783583787.1346982,
+    "seen": 1790335171.8359787,
+    "ast_hash": "2db8535abae1482b3cb1c4f0db900bbc",
+    "semantic_hash": "2db8535abae1482b3cb1c4f0db900bbc"
+  },
+  "utils/timelineRules.ts": {
+    "mtime": 1783583787.1347713,
+    "seen": 1790335171.8359795,
+    "ast_hash": "ff17de0e0159aed1d3f96cc648403bdc",
+    "semantic_hash": "ff17de0e0159aed1d3f96cc648403bdc"
+  },
+  "vercel.json": {
+    "mtime": 1790433873.2974498,
+    "seen": 1790435195.235446,
+    "ast_hash": "9dec66fcf59a0e798b74ad1e1f4ca596",
+    "semantic_hash": ""
+  },
+  "vite.config.ts": {
+    "mtime": 1790447179.1090364,
+    "seen": 1790448400.6267385,
+    "ast_hash": "9b443dc0bcca5bc7791ede590736ba01",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1790435058.7691407,
+    "seen": 1790435195.2354486,
+    "ast_hash": "9ce949d1b6b73ffd4dd85b8e5af059e3",
+    "semantic_hash": ""
+  },
+  "AUDITORIA.md": {
+    "mtime": 1790448384.8709695,
+    "seen": 1790448400.6267407,
+    "ast_hash": "8ba18815e0bb2a35d18443bd2895b1f9",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1790448384.867853,
+    "seen": 1790448400.6267414,
+    "ast_hash": "6fecb454f71511bb419f02b08a2d914b",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1790433837.2987363,
+    "seen": 1790435195.2354693,
+    "ast_hash": "f85a60fc4cc8656cb15955fa9e789235",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/biblia.html": {
+    "mtime": 1783838477.3416443,
+    "seen": 1790335942.6270664,
+    "ast_hash": "aa8c859daff91ecdca6a06bf21a3a18d",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/cronologia.html": {
+    "mtime": 1783838476.969683,
+    "seen": 1790335942.627067,
+    "ast_hash": "5e8f0772b4cf6d94d1d5829fb3298b32",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/jesucristo.html": {
+    "mtime": 1783838431.9100132,
+    "seen": 1790335942.6270678,
+    "ast_hash": "f99243a88b856dca3ef1f8168a0812b4",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/pablo.html": {
+    "mtime": 1783838477.626289,
+    "seen": 1790335942.6270688,
+    "ast_hash": "b2649989902d83a885e89e980b4334cc",
+    "semantic_hash": ""
+  },
+  "switch-port/README.md": {
+    "mtime": 1792967307.127946,
+    "seen": 1792967566.547562,
+    "ast_hash": "49d6506d1fa6642374d7d411ca522b16",
+    "semantic_hash": "49d6506d1fa6642374d7d411ca522b16"
+  },
+  "switch-port/design-preview.html": {
+    "mtime": 1784884636.324208,
+    "seen": 1790335942.6270723,
+    "ast_hash": "826c978c81ada79595d405ea061f643b",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/final-adicionales-fin.png": {
+    "mtime": 1783838739.1341677,
+    "seen": 1790335942.6270733,
+    "ast_hash": "815dc614d272dc78f66eb91fe7905b5d",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/final-adicionales-inicio.png": {
+    "mtime": 1783838739.056431,
+    "seen": 1790335942.627074,
+    "ast_hash": "51779376c1e27f3870f11b94e49792f7",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/final-cartas.png": {
+    "mtime": 1783838738.900323,
+    "seen": 1790335942.6270747,
+    "ast_hash": "b41b876d5d1cdb871c6d77aa7c70f3fe",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/final-leyenda.png": {
+    "mtime": 1783838738.924424,
+    "seen": 1790335942.6270757,
+    "ast_hash": "7d298bbb574e62bedc078c6115d0bfb4",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/preview-Cartas.png": {
+    "mtime": 1783838502.4174547,
+    "seen": 1790335942.6270761,
+    "ast_hash": "29e04baf6dc4a3f4aa547fc49c60b2c9",
+    "semantic_hash": ""
+  },
+  "outputs/jw-timeline-investigacion/preview-Leyenda.png": {
+    "mtime": 1783838502.4773827,
+    "seen": 1790335942.6270769,
+    "ast_hash": "30726bf428ab8d72c471b996d61a8de9",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/01-web-home-1280x720.png": {
+    "mtime": 1784883527.830962,
+    "seen": 1790335942.6272566,
+    "ast_hash": "40d2b2702f69cdd4adfaeef9f92b9560",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/02-web-board-1280x720.png": {
+    "mtime": 1784883561.5122046,
+    "seen": 1790335942.6272573,
+    "ast_hash": "fb842784d112bc5b1664bd80302a04df",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/03-web-board-full.png": {
+    "mtime": 1784883568.1931033,
+    "seen": 1790335942.627258,
+    "ast_hash": "f48ee1d1ed66a4df92bd8dfa552241c7",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/04-switch-board-preview-1280x720.png": {
+    "mtime": 1784884575.4109008,
+    "seen": 1790335942.6272588,
+    "ast_hash": "4ff9b10e02e70a9892060ba4b20c94c8",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/05-switch-board-preview-final-1280x720.png": {
+    "mtime": 1784884644.6694086,
+    "seen": 1790335942.6272597,
+    "ast_hash": "ff0712dc41af036803dd5b018869ba50",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/06-switch-menu-preview-1280x720.png": {
+    "mtime": 1784884654.2560918,
+    "seen": 1790335942.6272604,
+    "ast_hash": "e6df84d9a1eb73d81d196bcd0f70eb25",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/07-board-reference-comparison.png": {
+    "mtime": 1784884674.1057675,
+    "seen": 1790335942.6272612,
+    "ast_hash": "f3e19f3a2a3f14759d3427495e912a74",
+    "semantic_hash": ""
+  },
+  "switch-port/design-reference/08-menu-reference-comparison.png": {
+    "mtime": 1784884674.1552358,
+    "seen": 1790335942.6272619,
+    "ast_hash": "2ceb7912267e0f68ddb108b73ff70bc9",
+    "semantic_hash": ""
+  },
+  "switch-port/icon.jpg": {
+    "mtime": 1784834634.5615656,
+    "seen": 1790335942.6272628,
+    "ast_hash": "63f4edcfa75ad82730674269e9fde3ff",
+    "semantic_hash": ""
+  },
+  "components/DlcPanel.tsx": {
+    "mtime": 1790435188.3968477,
+    "seen": 1790435195.2353764,
+    "ast_hash": "c789808602edf782f47bc394c8d016c5",
+    "semantic_hash": ""
+  },
+  "public/dlc/index.json": {
+    "mtime": 1790434224.414339,
+    "seen": 1790435195.2354074,
+    "ast_hash": "b8c8c77e6641bb5eeaf26ce25255e787",
+    "semantic_hash": ""
+  },
+  "services/dlcFormat.test.ts": {
+    "mtime": 1790434224.4154465,
+    "seen": 1790435195.2354102,
+    "ast_hash": "dec57dec2b5778ab5ce729d2f39c9d83",
+    "semantic_hash": ""
+  },
+  "services/dlcFormat.ts": {
+    "mtime": 1790434051.9049513,
+    "seen": 1790435195.235411,
+    "ast_hash": "71c430cb716916e2c481d4b6cf061477",
+    "semantic_hash": ""
+  },
+  "services/dlcPacks.test.ts": {
+    "mtime": 1790434224.4164746,
+    "seen": 1790435195.2354116,
+    "ast_hash": "c2ead22ba7fc80a6b9e1f31baef14d18",
+    "semantic_hash": ""
+  },
+  "services/dlcService.ts": {
+    "mtime": 1790434126.848101,
+    "seen": 1790435195.2354126,
+    "ast_hash": "38c3379c06fe00a2b4f2559754412d3c",
+    "semantic_hash": ""
+  },
+  "studio/CardEditor.tsx": {
+    "mtime": 1790434533.7646637,
+    "seen": 1790435195.2354217,
+    "ast_hash": "12b09697eebf73d12cf43493d4026b2d",
+    "semantic_hash": ""
+  },
+  "studio/CardPreview.tsx": {
+    "mtime": 1793279724.088712,
+    "seen": 1793280120.2086122,
+    "ast_hash": "9b3aa639c516f22be2de9d20019248d8",
+    "semantic_hash": ""
+  },
+  "studio/Dialog.tsx": {
+    "mtime": 1790434506.2594516,
+    "seen": 1790435195.2354233,
+    "ast_hash": "6a4b98eb275fed1c53899ee6285d8422",
+    "semantic_hash": ""
+  },
+  "studio/ImportDialog.tsx": {
+    "mtime": 1790434578.0451264,
+    "seen": 1790435195.235424,
+    "ast_hash": "e7e5befee7b95cbf57d8b73776511275",
+    "semantic_hash": ""
+  },
+  "studio/NewPackDialog.tsx": {
+    "mtime": 1790434578.0438356,
+    "seen": 1790435195.2354248,
+    "ast_hash": "ea33527e24906acf300b43a9ab9ba52b",
+    "semantic_hash": ""
+  },
+  "studio/PublishDialog.tsx": {
+    "mtime": 1790434607.7745614,
+    "seen": 1790435195.2354255,
+    "ast_hash": "9693a05a2bfaacbccd5c3b2f2cd398d2",
+    "semantic_hash": ""
+  },
+  "studio/api.ts": {
+    "mtime": 1790434472.2629902,
+    "seen": 1790435195.2354262,
+    "ast_hash": "4d3233785b5f35d153f08ce66088d731",
+    "semantic_hash": ""
+  },
+  "studio/cardRenderer.ts": {
+    "mtime": 1793280092.6029353,
+    "seen": 1793280120.208617,
+    "ast_hash": "b6c3f2d682b73c5ec802df707728c359",
+    "semantic_hash": ""
+  },
+  "studio/draft.ts": {
+    "mtime": 1790434440.0563943,
+    "seen": 1790435195.2354276,
+    "ast_hash": "f3055f2c7273a1776bfed26713d4b3fc",
+    "semantic_hash": ""
+  },
+  "studio/importers.test.ts": {
+    "mtime": 1790434403.1424541,
+    "seen": 1790435195.2354283,
+    "ast_hash": "c332bea6d80bd0d02fd67dfa7c514ca2",
+    "semantic_hash": ""
+  },
+  "studio/importers.ts": {
+    "mtime": 1790434908.3715327,
+    "seen": 1790435195.235429,
+    "ast_hash": "e808ca5ebd5c538b8fd9012237aa1ad6",
+    "semantic_hash": ""
+  },
+  "studio/main.tsx": {
+    "mtime": 1790434655.912384,
+    "seen": 1790435195.23543,
+    "ast_hash": "3577a08e290cbd0f718c02112fc6eb5c",
+    "semantic_hash": ""
+  },
+  "studio/model.ts": {
+    "mtime": 1790434472.26438,
+    "seen": 1790435195.2354305,
+    "ast_hash": "1bb3d50987ca51a96d11caa2109f2ea9",
+    "semantic_hash": ""
+  },
+  "studio/server.ts": {
+    "mtime": 1790434440.0578926,
+    "seen": 1790435195.2354314,
+    "ast_hash": "44295c2bbb545438c2e70cf22b6cbec9",
+    "semantic_hash": ""
+  },
+  "vite.studio.config.ts": {
+    "mtime": 1790434324.0781806,
+    "seen": 1790435195.235448,
+    "ast_hash": "74afade6eaca12d11989bcb3f856c09b",
+    "semantic_hash": ""
+  },
+  "docs/DLC.md": {
+    "mtime": 1793279724.3121347,
+    "seen": 1793280476.388423,
+    "ast_hash": "d551ace39cd2ec958459baa9a6b3a7b7",
+    "semantic_hash": "d551ace39cd2ec958459baa9a6b3a7b7"
+  },
+  "docs/historial/ARQUITECTURA.md": {
+    "mtime": 1783583786.767744,
+    "seen": 1790435195.2354515,
+    "ast_hash": "f00f4c5677b1b2a53dc3877db0b0064a",
+    "semantic_hash": ""
+  },
+  "docs/historial/CAMBIOS_APLICADOS.md": {
+    "mtime": 1783583786.7680728,
+    "seen": 1790435195.2354522,
+    "ast_hash": "94df4f28cf31462cce5a84bf3c8d85d9",
+    "semantic_hash": ""
+  },
+  "docs/historial/CAMBIOS_MOVIL_APLICADOS.md": {
+    "mtime": 1783583786.7682235,
+    "seen": 1790435195.235453,
+    "ast_hash": "8e935542c63af0aa21e1723ad875a920",
+    "semantic_hash": ""
+  },
+  "docs/historial/CORRECCIONES_FINALES.md": {
+    "mtime": 1783583786.7683582,
+    "seen": 1790435195.2354534,
+    "ast_hash": "e4c00ccf56ebc6c2c8f3e31e78633a3e",
+    "semantic_hash": ""
+  },
+  "docs/historial/FIX_BOTONES_VOLVER_Y_TUTORIAL.md": {
+    "mtime": 1783583786.7685602,
+    "seen": 1790435195.2354543,
+    "ast_hash": "be4e2a7b6739312e1addb7628b008cbe",
+    "semantic_hash": ""
+  },
+  "docs/historial/FIX_FINAL_VOLVER_Y_TUTORIAL.md": {
+    "mtime": 1783583786.768742,
+    "seen": 1790435195.2354553,
+    "ast_hash": "c2fb69d6a35c8500687738fa48cb1630",
+    "semantic_hash": ""
+  },
+  "docs/historial/FIX_SCROLL_COMPLETO_MOVIL.md": {
+    "mtime": 1783583786.768905,
+    "seen": 1790435195.2354558,
+    "ast_hash": "707cc0b2767386ebf1efc7e299a63f3b",
+    "semantic_hash": ""
+  },
+  "docs/historial/FIX_SCROLL_SELECTOR_Y_BOTON_SALIR.md": {
+    "mtime": 1783583786.7690413,
+    "seen": 1790435195.2354565,
+    "ast_hash": "2f3255b21a2c65148fd28933022019fc",
+    "semantic_hash": ""
+  },
+  "docs/historial/FIX_SCROLL_VERTICAL.md": {
+    "mtime": 1783583786.7691283,
+    "seen": 1790435195.2354572,
+    "ast_hash": "d0cea806bd607da1f4143c25e75900ea",
+    "semantic_hash": ""
+  },
+  "docs/historial/GUIA_DEPLOY_VERCEL.md": {
+    "mtime": 1783583786.769257,
+    "seen": 1790435195.235458,
+    "ast_hash": "8b9cb5aa5c41b2f3ac1f6992ec51486d",
+    "semantic_hash": ""
+  },
+  "docs/historial/IMAGENES_LOCALES_LISTO.md": {
+    "mtime": 1783685137.7477746,
+    "seen": 1790435195.2354586,
+    "ast_hash": "bb3d00013a0222f13a45d947566990e2",
+    "semantic_hash": ""
+  },
+  "docs/historial/INICIO_RAPIDO.md": {
+    "mtime": 1783583786.7695327,
+    "seen": 1790435195.2354593,
+    "ast_hash": "f6f8ae6e015755918f703e328f0e8ddd",
+    "semantic_hash": ""
+  },
+  "docs/historial/LEEME_PRIMERO.txt": {
+    "mtime": 1783583786.769878,
+    "seen": 1790435195.2354598,
+    "ast_hash": "c011abab08982ae12c3e9e3c495e437c",
+    "semantic_hash": ""
+  },
+  "docs/historial/LISTO_PARA_USAR.md": {
+    "mtime": 1783583786.770052,
+    "seen": 1790435195.2354605,
+    "ast_hash": "7daea58f900a09c5b4b9fa186c87a2da",
+    "semantic_hash": ""
+  },
+  "docs/historial/MEJORAS_Y_INSTALACION.md": {
+    "mtime": 1783583786.7702086,
+    "seen": 1790435195.2354615,
+    "ast_hash": "00b5949bc4ef2224eb4f8e2b94a92a82",
+    "semantic_hash": ""
+  },
+  "docs/historial/MEJORA_TIMELINE_DESKTOP.md": {
+    "mtime": 1783583786.770292,
+    "seen": 1790435195.2354622,
+    "ast_hash": "341724d5bd717d85f11a55d7dd0aa5b3",
+    "semantic_hash": ""
+  },
+  "docs/historial/README.md": {
+    "mtime": 1790435035.1077263,
+    "seen": 1790435195.2354627,
+    "ast_hash": "5b248e736dd210a9465114519a918c6f",
+    "semantic_hash": ""
+  },
+  "docs/historial/README_ENHANCED.md": {
+    "mtime": 1783583786.7704318,
+    "seen": 1790435195.2354634,
+    "ast_hash": "e414bb22c6b420a86123a5ee20d5e900",
+    "semantic_hash": ""
+  },
+  "docs/historial/RESUMEN_CAMBIOS_SESION.md": {
+    "mtime": 1783583786.770613,
+    "seen": 1790435195.2354639,
+    "ast_hash": "806e9991cd340e8c538efa625f782aa9",
+    "semantic_hash": ""
+  },
+  "docs/historial/RESUMEN_VISUAL.md": {
+    "mtime": 1783583786.7707696,
+    "seen": 1790435195.2354648,
+    "ast_hash": "90db32fb59073b53a6a09cc95cd5dea7",
+    "semantic_hash": ""
+  },
+  "docs/historial/SISTEMA_SONIDOS.md": {
+    "mtime": 1783583786.7709072,
+    "seen": 1790435195.2354655,
+    "ast_hash": "460bc93cc2b11a97337b9b88fd4016c2",
+    "semantic_hash": ""
+  },
+  "public/fonts/OFL-Cinzel.txt": {
+    "mtime": 1790433818.8871868,
+    "seen": 1790435195.2354734,
+    "ast_hash": "6aa143810354691fd0bf485775301a98",
+    "semantic_hash": ""
+  },
+  "public/fonts/OFL-EBGaramond.txt": {
+    "mtime": 1790433818.8887296,
+    "seen": 1790435195.235474,
+    "ast_hash": "9166a25d533447579c7c3af6dc8e0bdb",
+    "semantic_hash": ""
+  },
+  "studio/index.html": {
+    "mtime": 1790434717.49933,
+    "seen": 1790435195.2354746,
+    "ast_hash": "5a342e7ed3b930cc32017616991591cd",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/switch/OFL-Cinzel.txt": {
+    "mtime": 1784883700.7862163,
+    "seen": 1790435195.235477,
+    "ast_hash": "6aa143810354691fd0bf485775301a98",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/switch/OFL-EBGaramond.txt": {
+    "mtime": 1784883701.0522301,
+    "seen": 1790435195.2354777,
+    "ast_hash": "9166a25d533447579c7c3af6dc8e0bdb",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/switch/OFL.txt": {
+    "mtime": 1784834634.404087,
+    "seen": 1790435195.2354786,
+    "ast_hash": "fce5baa9b16328f04e2afc29f6e4e882",
+    "semantic_hash": ""
+  },
+  "public/images/card-back.webp": {
+    "mtime": 1790433780.3902376,
+    "seen": 1790435195.2354841,
+    "ast_hash": "46204f0abd42231016e35f6e007961e4",
+    "semantic_hash": ""
+  },
+  "public/images/cards/1.webp": {
+    "mtime": 1790433765.4219987,
+    "seen": 1790435195.2354848,
+    "ast_hash": "10736a05b9766c1d123f3e95f36452ce",
+    "semantic_hash": ""
+  },
+  "public/images/cards/10.webp": {
+    "mtime": 1790433765.7701375,
+    "seen": 1790435195.2354856,
+    "ast_hash": "a5b1ed94987e85bbad743bdd1c04a0c6",
+    "semantic_hash": ""
+  },
+  "public/images/cards/100.webp": {
+    "mtime": 1790433769.116131,
+    "seen": 1790435195.2354863,
+    "ast_hash": "3d417f806620a4be6edad86ebed95187",
+    "semantic_hash": ""
+  },
+  "public/images/cards/101.webp": {
+    "mtime": 1790433769.1524708,
+    "seen": 1790435195.235487,
+    "ast_hash": "06757a229b4bda595039ec57f09535cc",
+    "semantic_hash": ""
+  },
+  "public/images/cards/102.webp": {
+    "mtime": 1790433769.191796,
+    "seen": 1790435195.2354877,
+    "ast_hash": "02abbb2cb4c0aad2c02d2ace6f4d9f1b",
+    "semantic_hash": ""
+  },
+  "public/images/cards/103.webp": {
+    "mtime": 1790433769.2364426,
+    "seen": 1790435195.2354882,
+    "ast_hash": "98ea3194142d1d928c9bcedc5a97b94d",
+    "semantic_hash": ""
+  },
+  "public/images/cards/104.webp": {
+    "mtime": 1790433769.275218,
+    "seen": 1790435195.2354891,
+    "ast_hash": "274d52048fc9820e106e84f07b06b333",
+    "semantic_hash": ""
+  },
+  "public/images/cards/105.webp": {
+    "mtime": 1790433769.3218462,
+    "seen": 1790435195.2354896,
+    "ast_hash": "0a1ecf5ed62ce987e08ade1abd32a3f3",
+    "semantic_hash": ""
+  },
+  "public/images/cards/106.webp": {
+    "mtime": 1790433769.383273,
+    "seen": 1790435195.2354903,
+    "ast_hash": "91ba6e075e071bb15371101834bd6f88",
+    "semantic_hash": ""
+  },
+  "public/images/cards/107.webp": {
+    "mtime": 1790433769.426382,
+    "seen": 1790435195.235491,
+    "ast_hash": "8853f6d29b977b7bb8366b07c5ff3e24",
+    "semantic_hash": ""
+  },
+  "public/images/cards/108.webp": {
+    "mtime": 1790433769.4598067,
+    "seen": 1790435195.2354915,
+    "ast_hash": "4e771c14f28a530744087901ebc338e5",
+    "semantic_hash": ""
+  },
+  "public/images/cards/109.webp": {
+    "mtime": 1790433769.4915671,
+    "seen": 1790435195.2354925,
+    "ast_hash": "3f1a22af9422395af9e2c38dd8f6e3e2",
+    "semantic_hash": ""
+  },
+  "public/images/cards/11.webp": {
+    "mtime": 1790433765.8034923,
+    "seen": 1790435195.235493,
+    "ast_hash": "d4bb34e582e8ed7e21ac6f02f8c07bfc",
+    "semantic_hash": ""
+  },
+  "public/images/cards/110.webp": {
+    "mtime": 1790433769.5298607,
+    "seen": 1790435195.2354937,
+    "ast_hash": "acb92f9e4a0b8773410543e18bd6e223",
+    "semantic_hash": ""
+  },
+  "public/images/cards/111.webp": {
+    "mtime": 1790433769.5671935,
+    "seen": 1790435195.2354944,
+    "ast_hash": "e39a3f90bb95498e477a8382f66291f1",
+    "semantic_hash": ""
+  },
+  "public/images/cards/112.webp": {
+    "mtime": 1790433769.6088338,
+    "seen": 1790435195.2354999,
+    "ast_hash": "8591c4c087d4ec446618c0136411f166",
+    "semantic_hash": ""
+  },
+  "public/images/cards/12.webp": {
+    "mtime": 1790433765.8363075,
+    "seen": 1790435195.2355006,
+    "ast_hash": "30feb4c9a2d220c8bf91c37aeb8f1301",
+    "semantic_hash": ""
+  },
+  "public/images/cards/13.webp": {
+    "mtime": 1790433765.87443,
+    "seen": 1790435195.235501,
+    "ast_hash": "39709a94515038174be7de09add040d9",
+    "semantic_hash": ""
+  },
+  "public/images/cards/14.webp": {
+    "mtime": 1790433765.9094067,
+    "seen": 1790435195.2355018,
+    "ast_hash": "d655befb5dbdc8e964d11d03e40dfa8c",
+    "semantic_hash": ""
+  },
+  "public/images/cards/15.webp": {
+    "mtime": 1790433765.9465156,
+    "seen": 1790435195.2355025,
+    "ast_hash": "1e081c89e5dee3ae4c54cdd53ecfc533",
+    "semantic_hash": ""
+  },
+  "public/images/cards/16.webp": {
+    "mtime": 1790433765.984077,
+    "seen": 1790435195.2355032,
+    "ast_hash": "c2498557610f4fc3135704afcefc2882",
+    "semantic_hash": ""
+  },
+  "public/images/cards/17.webp": {
+    "mtime": 1790433766.0196848,
+    "seen": 1790435195.235504,
+    "ast_hash": "b6f45fca3a9f8537f147a7d3c467bc40",
+    "semantic_hash": ""
+  },
+  "public/images/cards/18.webp": {
+    "mtime": 1790433766.0572174,
+    "seen": 1790435195.2355044,
+    "ast_hash": "bf9e960e78d1afa72bc68a57f133300b",
+    "semantic_hash": ""
+  },
+  "public/images/cards/19.webp": {
+    "mtime": 1790433766.0937052,
+    "seen": 1790435195.235505,
+    "ast_hash": "45a4309618da951a1bed5441dd90a478",
+    "semantic_hash": ""
+  },
+  "public/images/cards/2.webp": {
+    "mtime": 1790433765.4657216,
+    "seen": 1790435195.2355058,
+    "ast_hash": "962357e8d4c42cb16bcd1ac4401d3434",
+    "semantic_hash": ""
+  },
+  "public/images/cards/20.webp": {
+    "mtime": 1790433766.1298695,
+    "seen": 1790435195.2355065,
+    "ast_hash": "a3c0133b4c24706ee5db5d15416fa4ee",
+    "semantic_hash": ""
+  },
+  "public/images/cards/21.webp": {
+    "mtime": 1790433766.1632693,
+    "seen": 1790435195.2355072,
+    "ast_hash": "0ba28567a111fa98a559c38ab10ee800",
+    "semantic_hash": ""
+  },
+  "public/images/cards/22.webp": {
+    "mtime": 1790433766.194533,
+    "seen": 1790435195.2355077,
+    "ast_hash": "1c8acb3738807a03f3af80dbd5f382ec",
+    "semantic_hash": ""
+  },
+  "public/images/cards/23.webp": {
+    "mtime": 1790433766.229204,
+    "seen": 1790435195.2355084,
+    "ast_hash": "62156d91d51672353fb7a805ab4ef181",
+    "semantic_hash": ""
+  },
+  "public/images/cards/24.webp": {
+    "mtime": 1790433766.2642345,
+    "seen": 1790435195.235509,
+    "ast_hash": "50965d13a15158578a72a0997f5ba784",
+    "semantic_hash": ""
+  },
+  "public/images/cards/25.webp": {
+    "mtime": 1790433766.3021445,
+    "seen": 1790435195.2355099,
+    "ast_hash": "ef2e5aadd721fcb0519b6d30c3079439",
+    "semantic_hash": ""
+  },
+  "public/images/cards/26.webp": {
+    "mtime": 1790433766.334452,
+    "seen": 1790435195.2355103,
+    "ast_hash": "b2a31a604dd4976bebe436cabf3e9c11",
+    "semantic_hash": ""
+  },
+  "public/images/cards/27.webp": {
+    "mtime": 1790433766.3703864,
+    "seen": 1790435195.235511,
+    "ast_hash": "566ccd6adec90a09012764426fe8270c",
+    "semantic_hash": ""
+  },
+  "public/images/cards/28.webp": {
+    "mtime": 1790433766.4083643,
+    "seen": 1790435195.235512,
+    "ast_hash": "e20c86f364efaf5739f7bd3a60ac5ec1",
+    "semantic_hash": ""
+  },
+  "public/images/cards/29.webp": {
+    "mtime": 1790433766.4509592,
+    "seen": 1790435195.2355125,
+    "ast_hash": "a5649a0fb0a186993812954f180b173a",
+    "semantic_hash": ""
+  },
+  "public/images/cards/3.webp": {
+    "mtime": 1790433765.5060027,
+    "seen": 1790435195.2355134,
+    "ast_hash": "d573b906de410e3ae50a4124590af14f",
+    "semantic_hash": ""
+  },
+  "public/images/cards/30.webp": {
+    "mtime": 1790433766.4886305,
+    "seen": 1790435195.2355142,
+    "ast_hash": "45c547204d6788343faca6b858299217",
+    "semantic_hash": ""
+  },
+  "public/images/cards/31.webp": {
+    "mtime": 1790433766.5239983,
+    "seen": 1790435195.2355146,
+    "ast_hash": "2272915e336231a496860f9a36f4b8f0",
+    "semantic_hash": ""
+  },
+  "public/images/cards/32.webp": {
+    "mtime": 1790433766.565708,
+    "seen": 1790435195.2355154,
+    "ast_hash": "76d08ed83c6cbf3b20a44eb9be25a723",
+    "semantic_hash": ""
+  },
+  "public/images/cards/33.webp": {
+    "mtime": 1790433766.6033864,
+    "seen": 1790435195.235516,
+    "ast_hash": "2ebc680e628e64635b31dcac73bcb0bc",
+    "semantic_hash": ""
+  },
+  "public/images/cards/34.webp": {
+    "mtime": 1790433766.644524,
+    "seen": 1790435195.235517,
+    "ast_hash": "572b879cbb59a8c7ed4ff40bceb1d670",
+    "semantic_hash": ""
+  },
+  "public/images/cards/35.webp": {
+    "mtime": 1790433766.6774461,
+    "seen": 1790435195.2355175,
+    "ast_hash": "3f62af986a428387d1b81c151cd5a9a3",
+    "semantic_hash": ""
+  },
+  "public/images/cards/36.webp": {
+    "mtime": 1790433766.7134337,
+    "seen": 1790435195.235518,
+    "ast_hash": "a9131656d4b8838160a4e36d5189a740",
+    "semantic_hash": ""
+  },
+  "public/images/cards/37.webp": {
+    "mtime": 1790433766.749234,
+    "seen": 1790435195.2355187,
+    "ast_hash": "9e93fdca3ec30bba318cbcc95f04ff50",
+    "semantic_hash": ""
+  },
+  "public/images/cards/38.webp": {
+    "mtime": 1790433766.7875643,
+    "seen": 1790435195.2355192,
+    "ast_hash": "49a67159452d8bf8c9ac7b2d3a392243",
+    "semantic_hash": ""
+  },
+  "public/images/cards/39.webp": {
+    "mtime": 1790433766.8213828,
+    "seen": 1790435195.23552,
+    "ast_hash": "c9acaf0ca2210d27005c042fbf8742ac",
+    "semantic_hash": ""
+  },
+  "public/images/cards/4.webp": {
+    "mtime": 1790433765.5400825,
+    "seen": 1790435195.2355206,
+    "ast_hash": "8ea306dac4f41f1bfe5750a52a0bc9af",
+    "semantic_hash": ""
+  },
+  "public/images/cards/40.webp": {
+    "mtime": 1790433766.8636754,
+    "seen": 1790435195.2355213,
+    "ast_hash": "576719e90030197477f5ca9cbe6fa91d",
+    "semantic_hash": ""
+  },
+  "public/images/cards/41.webp": {
+    "mtime": 1790433766.899305,
+    "seen": 1790435195.235522,
+    "ast_hash": "7bfbedd2fb247a0c93426f71d4d94ec6",
+    "semantic_hash": ""
+  },
+  "public/images/cards/42.webp": {
+    "mtime": 1790433766.930497,
+    "seen": 1790435195.2355227,
+    "ast_hash": "0d9a7790ae23346fc40567db5fdd9ed3",
+    "semantic_hash": ""
+  },
+  "public/images/cards/43.webp": {
+    "mtime": 1790433766.9662354,
+    "seen": 1790435195.2355237,
+    "ast_hash": "8d88b90fe1086b90c141e9265bee38e2",
+    "semantic_hash": ""
+  },
+  "public/images/cards/44.webp": {
+    "mtime": 1790433767.001017,
+    "seen": 1790435195.2355242,
+    "ast_hash": "6201e2fd10ca705aea34beaf901b37fe",
+    "semantic_hash": ""
+  },
+  "public/images/cards/45.webp": {
+    "mtime": 1790433767.038174,
+    "seen": 1790435195.235525,
+    "ast_hash": "7c00d873c1bcddb8d106e9affa3919af",
+    "semantic_hash": ""
+  },
+  "public/images/cards/46.webp": {
+    "mtime": 1790433767.076722,
+    "seen": 1790435195.2355256,
+    "ast_hash": "2ba7c3c24e494a05261ceeb0d9c117ae",
+    "semantic_hash": ""
+  },
+  "public/images/cards/47.webp": {
+    "mtime": 1790433767.112991,
+    "seen": 1790435195.235526,
+    "ast_hash": "85377146c7debb4f568dbef825d1b8e1",
+    "semantic_hash": ""
+  },
+  "public/images/cards/48.webp": {
+    "mtime": 1790433767.1458724,
+    "seen": 1790435195.2355268,
+    "ast_hash": "87da883aa811530f09f7ba1ac2f850e2",
+    "semantic_hash": ""
+  },
+  "public/images/cards/49.webp": {
+    "mtime": 1790433767.1826003,
+    "seen": 1790435195.2355275,
+    "ast_hash": "5b1b3edbd522b9f2b5b0356e55f51da7",
+    "semantic_hash": ""
+  },
+  "public/images/cards/5.webp": {
+    "mtime": 1790433765.5787563,
+    "seen": 1790435195.2355282,
+    "ast_hash": "4a91bdd900d7f879ba70feec0c9a9703",
+    "semantic_hash": ""
+  },
+  "public/images/cards/50.webp": {
+    "mtime": 1790433767.2192342,
+    "seen": 1790435195.2355287,
+    "ast_hash": "9ae0a52c0a94d34a63ba0f4e9f465f82",
+    "semantic_hash": ""
+  },
+  "public/images/cards/51.webp": {
+    "mtime": 1790433767.2611885,
+    "seen": 1790435195.2355294,
+    "ast_hash": "c691c7c791028b9dd07456dd11c34a82",
+    "semantic_hash": ""
+  },
+  "public/images/cards/52.webp": {
+    "mtime": 1790433767.3037736,
+    "seen": 1790435195.23553,
+    "ast_hash": "7b4b065a19ce8e0137d5a4da2f27d236",
+    "semantic_hash": ""
+  },
+  "public/images/cards/53.webp": {
+    "mtime": 1790433767.3386045,
+    "seen": 1790435195.2355309,
+    "ast_hash": "f6c2134fabf2f61976ed4bb2e65a78a2",
+    "semantic_hash": ""
+  },
+  "public/images/cards/54.webp": {
+    "mtime": 1790433767.3722937,
+    "seen": 1790435195.2355316,
+    "ast_hash": "8d5e2a7579f564d63efc391e01a3546e",
+    "semantic_hash": ""
+  },
+  "public/images/cards/55.webp": {
+    "mtime": 1790433767.4073381,
+    "seen": 1790435195.235532,
+    "ast_hash": "18d912c2819dd3e63549566880f3ab90",
+    "semantic_hash": ""
+  },
+  "public/images/cards/56.webp": {
+    "mtime": 1790433767.4413788,
+    "seen": 1790435195.2355328,
+    "ast_hash": "e878c1857e1807a49861980295487fdc",
+    "semantic_hash": ""
+  },
+  "public/images/cards/57.webp": {
+    "mtime": 1790433767.477971,
+    "seen": 1790435195.2355332,
+    "ast_hash": "25474ec06a077476cfda413f1937085c",
+    "semantic_hash": ""
+  },
+  "public/images/cards/58.webp": {
+    "mtime": 1790433767.512376,
+    "seen": 1790435195.2355342,
+    "ast_hash": "c2b1fdb3d6313eb57465718ae496349f",
+    "semantic_hash": ""
+  },
+  "public/images/cards/59.webp": {
+    "mtime": 1790433767.5476897,
+    "seen": 1790435195.2355347,
+    "ast_hash": "45cbff5e0473c62c1f74a110f41331a2",
+    "semantic_hash": ""
+  },
+  "public/images/cards/6.webp": {
+    "mtime": 1790433765.611826,
+    "seen": 1790435195.2355354,
+    "ast_hash": "df929dddd37c1a4bbccf6bc96ad37a56",
+    "semantic_hash": ""
+  },
+  "public/images/cards/60.webp": {
+    "mtime": 1790433767.5834122,
+    "seen": 1790435195.2355359,
+    "ast_hash": "8b6763af63c66745a82e8fb13d1bcb14",
+    "semantic_hash": ""
+  },
+  "public/images/cards/61.webp": {
+    "mtime": 1790433767.6221886,
+    "seen": 1790435195.2355366,
+    "ast_hash": "ebd0b60b34ea8ddc217b47fa795fbcd7",
+    "semantic_hash": ""
+  },
+  "public/images/cards/62.webp": {
+    "mtime": 1790433767.662261,
+    "seen": 1790435195.235537,
+    "ast_hash": "f156ee8a65e7b05027801bcf4cf7e11b",
+    "semantic_hash": ""
+  },
+  "public/images/cards/63.webp": {
+    "mtime": 1790433767.696827,
+    "seen": 1790435195.235538,
+    "ast_hash": "8befdae22ab150b2317ce589e99a2c9c",
+    "semantic_hash": ""
+  },
+  "public/images/cards/64.webp": {
+    "mtime": 1790433767.7342017,
+    "seen": 1790435195.2355385,
+    "ast_hash": "9d45225a11b6d5e6a14d1577a52f4cf9",
+    "semantic_hash": ""
+  },
+  "public/images/cards/65.webp": {
+    "mtime": 1790433767.7714136,
+    "seen": 1790435195.2355392,
+    "ast_hash": "b71cc6d8b0f07be6115cf553d458b8da",
+    "semantic_hash": ""
+  },
+  "public/images/cards/66.webp": {
+    "mtime": 1790433767.8070545,
+    "seen": 1790435195.23554,
+    "ast_hash": "3c014320dc17c4bdfaac79461f3a297f",
+    "semantic_hash": ""
+  },
+  "public/images/cards/67.webp": {
+    "mtime": 1790433767.8430963,
+    "seen": 1790435195.2355404,
+    "ast_hash": "fff65448c4fc2f157f831e37c5c732ef",
+    "semantic_hash": ""
+  },
+  "public/images/cards/68.webp": {
+    "mtime": 1790433767.8797412,
+    "seen": 1790435195.235541,
+    "ast_hash": "9eb87acca112566f58f51136c33c1ec3",
+    "semantic_hash": ""
+  },
+  "public/images/cards/69.webp": {
+    "mtime": 1790433767.9153225,
+    "seen": 1790435195.2355418,
+    "ast_hash": "06f86fa751b5a460ad4bc1d719db6c3b",
+    "semantic_hash": ""
+  },
+  "public/images/cards/7.webp": {
+    "mtime": 1790433765.6472688,
+    "seen": 1790435195.2355425,
+    "ast_hash": "afa089abbebe8f5e2a002475018788b8",
+    "semantic_hash": ""
+  },
+  "public/images/cards/70.webp": {
+    "mtime": 1790433767.9499028,
+    "seen": 1790435195.2355433,
+    "ast_hash": "0bb37cb602b7c8d0df99ca2c2d88122b",
+    "semantic_hash": ""
+  },
+  "public/images/cards/71.webp": {
+    "mtime": 1790433767.9857364,
+    "seen": 1790435195.235544,
+    "ast_hash": "bd64154e886d7bdaa64748866c0796a5",
+    "semantic_hash": ""
+  },
+  "public/images/cards/72.webp": {
+    "mtime": 1790433768.0171711,
+    "seen": 1790435195.2355447,
+    "ast_hash": "7f5240c43e8a033756b451ce32970e95",
+    "semantic_hash": ""
+  },
+  "public/images/cards/73.webp": {
+    "mtime": 1790433768.0571096,
+    "seen": 1790435195.2355454,
+    "ast_hash": "f8648a636cccc6b299562ac6e457a369",
+    "semantic_hash": ""
+  },
+  "public/images/cards/74.webp": {
+    "mtime": 1790433768.0956454,
+    "seen": 1790435195.2355459,
+    "ast_hash": "0d36d9283c80d490d93f029b1a9ffebe",
+    "semantic_hash": ""
+  },
+  "public/images/cards/75.webp": {
+    "mtime": 1790433768.1258907,
+    "seen": 1790435195.2355466,
+    "ast_hash": "720f10084739b1089aac8a7b15aec05e",
+    "semantic_hash": ""
+  },
+  "public/images/cards/76.webp": {
+    "mtime": 1790433768.1642349,
+    "seen": 1790435195.235547,
+    "ast_hash": "319ec2750762a5a3f122a6e50206dac0",
+    "semantic_hash": ""
+  },
+  "public/images/cards/77.webp": {
+    "mtime": 1790433768.2003295,
+    "seen": 1790435195.235548,
+    "ast_hash": "003c0a6d5dda87815edfcf62e96fd649",
+    "semantic_hash": ""
+  },
+  "public/images/cards/78.webp": {
+    "mtime": 1790433768.2434971,
+    "seen": 1790435195.2355485,
+    "ast_hash": "5109209ec89739d8d3863166e655b18c",
+    "semantic_hash": ""
+  },
+  "public/images/cards/79.webp": {
+    "mtime": 1790433768.2909815,
+    "seen": 1790435195.2355492,
+    "ast_hash": "53cb6020f94abf8c508c91afd628222f",
+    "semantic_hash": ""
+  },
+  "public/images/cards/8.webp": {
+    "mtime": 1790433765.6876688,
+    "seen": 1790435195.2355497,
+    "ast_hash": "dec4fe51b415870b124e94cd354f8dce",
+    "semantic_hash": ""
+  },
+  "public/images/cards/80.webp": {
+    "mtime": 1790433768.3356833,
+    "seen": 1790435195.2355504,
+    "ast_hash": "96c5565f062d5e030da4a9f2bac0eaa4",
+    "semantic_hash": ""
+  },
+  "public/images/cards/81.webp": {
+    "mtime": 1790433768.371139,
+    "seen": 1790435195.2355509,
+    "ast_hash": "0b760611b27a7c664cbc2b441db4e53b",
+    "semantic_hash": ""
+  },
+  "public/images/cards/82.webp": {
+    "mtime": 1790433768.4073215,
+    "seen": 1790435195.2355518,
+    "ast_hash": "28f0746ef9460c3e7110140adb9d3e18",
+    "semantic_hash": ""
+  },
+  "public/images/cards/83.webp": {
+    "mtime": 1790433768.4431446,
+    "seen": 1790435195.2355525,
+    "ast_hash": "1f4ddf19a4fe44293805a1fdfe3a078b",
+    "semantic_hash": ""
+  },
+  "public/images/cards/84.webp": {
+    "mtime": 1790433768.4816725,
+    "seen": 1790435195.2355533,
+    "ast_hash": "4a559311ac9c40b06628dd4f97aa492f",
+    "semantic_hash": ""
+  },
+  "public/images/cards/85.webp": {
+    "mtime": 1790433768.520089,
+    "seen": 1790435195.235554,
+    "ast_hash": "bb2f2cce8ecdd8447887ea548cbc1352",
+    "semantic_hash": ""
+  },
+  "public/images/cards/86.webp": {
+    "mtime": 1790433768.560505,
+    "seen": 1790435195.2355545,
+    "ast_hash": "e83e2106f84eb91b79614cfba439178c",
+    "semantic_hash": ""
+  },
+  "public/images/cards/87.webp": {
+    "mtime": 1790433768.6029627,
+    "seen": 1790435195.2355554,
+    "ast_hash": "bee24c52877b854ac348f5029b202abb",
+    "semantic_hash": ""
+  },
+  "public/images/cards/88.webp": {
+    "mtime": 1790433768.641187,
+    "seen": 1790435195.235556,
+    "ast_hash": "51b88cc894e787c409801f303c571c1d",
+    "semantic_hash": ""
+  },
+  "public/images/cards/89.webp": {
+    "mtime": 1790433768.702744,
+    "seen": 1790435195.2355566,
+    "ast_hash": "a300db7404c120269d51cb6601775643",
+    "semantic_hash": ""
+  },
+  "public/images/cards/9.webp": {
+    "mtime": 1790433765.7244072,
+    "seen": 1790435195.235557,
+    "ast_hash": "b4a832f5bd6e52036b45ab01aeced5b9",
+    "semantic_hash": ""
+  },
+  "public/images/cards/90.webp": {
+    "mtime": 1790433768.7393277,
+    "seen": 1790435195.2355578,
+    "ast_hash": "e43b31c2c5fe12bda1e68d7672c4946a",
+    "semantic_hash": ""
+  },
+  "public/images/cards/91.webp": {
+    "mtime": 1790433768.7760677,
+    "seen": 1790435195.2355585,
+    "ast_hash": "9269ab04761c5bb7282d7208c49ba314",
+    "semantic_hash": ""
+  },
+  "public/images/cards/92.webp": {
+    "mtime": 1790433768.816703,
+    "seen": 1790435195.2355592,
+    "ast_hash": "3cabb6ab5bef831239548f08ae4a85ec",
+    "semantic_hash": ""
+  },
+  "public/images/cards/93.webp": {
+    "mtime": 1790433768.852957,
+    "seen": 1790435195.2355597,
+    "ast_hash": "0b91dadc550d1965315ff2ca798ed9aa",
+    "semantic_hash": ""
+  },
+  "public/images/cards/94.webp": {
+    "mtime": 1790433768.8969,
+    "seen": 1790435195.2355604,
+    "ast_hash": "916b2b5282c53bbb33bf48df368ced65",
+    "semantic_hash": ""
+  },
+  "public/images/cards/95.webp": {
+    "mtime": 1790433768.9331439,
+    "seen": 1790435195.235561,
+    "ast_hash": "664c1d34ba3fb079b07c9e502fddb2d8",
+    "semantic_hash": ""
+  },
+  "public/images/cards/96.webp": {
+    "mtime": 1790433768.9676874,
+    "seen": 1790435195.2355616,
+    "ast_hash": "f593e7bac06e8cfa01d12bf79816922a",
+    "semantic_hash": ""
+  },
+  "public/images/cards/97.webp": {
+    "mtime": 1790433769.0025675,
+    "seen": 1790435195.2355626,
+    "ast_hash": "675afc97bed3ca6863a92e8f28038d95",
+    "semantic_hash": ""
+  },
+  "public/images/cards/98.webp": {
+    "mtime": 1790433769.041662,
+    "seen": 1790435195.235563,
+    "ast_hash": "c9243739ce7a6a920d8cd337e3f914f2",
+    "semantic_hash": ""
+  },
+  "public/images/cards/99.webp": {
+    "mtime": 1790433769.0790725,
+    "seen": 1790435195.2355638,
+    "ast_hash": "9700fdd2129b4274fa5c89df0845d36e",
+    "semantic_hash": ""
+  },
+  "public/images/icons/apple-touch-icon.png": {
+    "mtime": 1790433780.914397,
+    "seen": 1790435195.2355642,
+    "ast_hash": "a49c82c3677068db696a1a40a157e4ba",
+    "semantic_hash": ""
+  },
+  "public/images/icons/favicon-32.png": {
+    "mtime": 1790433780.923671,
+    "seen": 1790435195.235565,
+    "ast_hash": "aca6f6c7e7854585d017150067e912b7",
+    "semantic_hash": ""
+  },
+  "public/images/icons/icon-192.png": {
+    "mtime": 1790433780.5773895,
+    "seen": 1790435195.235566,
+    "ast_hash": "4109eeed9ae55f86fc8de92098d4b10e",
+    "semantic_hash": ""
+  },
+  "public/images/icons/icon-512.png": {
+    "mtime": 1790433780.7792888,
+    "seen": 1790435195.2355666,
+    "ast_hash": "38b025e2a0297b335c3d4e4ec88bf311",
+    "semantic_hash": ""
+  },
+  "public/images/icons/icon-maskable-512.png": {
+    "mtime": 1790433780.8745162,
+    "seen": 1790435195.235567,
+    "ast_hash": "0c8e01a22c3316fbe27c5b2eac661a7f",
+    "semantic_hash": ""
+  },
+  "public/images/logo.webp": {
+    "mtime": 1790433780.4926739,
+    "seen": 1790435195.2355678,
+    "ast_hash": "d0483201f8bf2fb75e077fff0cf99ee1",
+    "semantic_hash": ""
+  },
+  "public/images/tutorial/como-colocar-carta.webp": {
+    "mtime": 1790433781.1375124,
+    "seen": 1790435195.2355683,
+    "ast_hash": "9f3fe7b65fa346828d41cac8774b2925",
+    "semantic_hash": ""
+  },
+  "public/images/tutorial/resultados-colocacion.webp": {
+    "mtime": 1790433781.3920567,
+    "seen": 1790435195.2355692,
+    "ast_hash": "0007f5add8ac8ba4cab7e513925798e7",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/card-back.png": {
+    "mtime": 1790433760.184435,
+    "seen": 1790435195.2355776,
+    "ast_hash": "6552405e61d5468702b83c23ec60a0f5",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 1.png": {
+    "mtime": 1783583786.9529932,
+    "seen": 1790435195.2355783,
+    "ast_hash": "1eb61d48ccabe64dd3879cf9e49ceb98",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 10.png": {
+    "mtime": 1783583786.9534626,
+    "seen": 1790435195.2355793,
+    "ast_hash": "984e39863e938916099bc10cf349470b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 100.png": {
+    "mtime": 1783583786.9539304,
+    "seen": 1790435195.23558,
+    "ast_hash": "91b2129592bf49faadc199a8a12f4c95",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 100rev.png": {
+    "mtime": 1783583786.955627,
+    "seen": 1790435195.2355807,
+    "ast_hash": "b258b13a2429c758ed58c543ed0755f0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 101.png": {
+    "mtime": 1783583786.9562144,
+    "seen": 1790435195.2355814,
+    "ast_hash": "4d451400331f845dece6830a079d0038",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 101rev.png": {
+    "mtime": 1783583786.9580247,
+    "seen": 1790435195.2355819,
+    "ast_hash": "9d97b3f60e148b7ccd3b8ed8d827bf2d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 102.png": {
+    "mtime": 1783583786.9595108,
+    "seen": 1790435195.2355828,
+    "ast_hash": "97d4c559cab7be1fd49ff869379972ea",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 102rev.png": {
+    "mtime": 1783583786.9600995,
+    "seen": 1790435195.2355835,
+    "ast_hash": "0d0fd8091441c23f7589af936d80f9a5",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 103.png": {
+    "mtime": 1783583786.9605997,
+    "seen": 1790435195.2355843,
+    "ast_hash": "f1c8513fcc13d4e1366284c2eaf8c9ff",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 103rev.png": {
+    "mtime": 1783583786.9610991,
+    "seen": 1790435195.235585,
+    "ast_hash": "4309c8ecf1d37be60051affe698f1f7d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 104.png": {
+    "mtime": 1783583786.9616096,
+    "seen": 1790435195.2355857,
+    "ast_hash": "1cc9cc106252285ad50d0d5385939799",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 104rev.png": {
+    "mtime": 1783583786.9633408,
+    "seen": 1790435195.2355864,
+    "ast_hash": "0e157a138b0f736b493729cfb7f40ff0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 105.png": {
+    "mtime": 1783583786.964902,
+    "seen": 1790435195.2355871,
+    "ast_hash": "26484c243120a906ba5a0ecbec9a29c2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 105rev.png": {
+    "mtime": 1783583786.9655921,
+    "seen": 1790435195.2355878,
+    "ast_hash": "a8e0859911472495124644e605b091a2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 106.png": {
+    "mtime": 1783583786.96646,
+    "seen": 1790435195.2355886,
+    "ast_hash": "76579efec75ec78924ed4685e3bd5fd9",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 106rev.png": {
+    "mtime": 1783583786.9670203,
+    "seen": 1790435195.235589,
+    "ast_hash": "8a1ea6a045fb9f7da21af1d1708581c3",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 107.png": {
+    "mtime": 1783583786.9674573,
+    "seen": 1790435195.23559,
+    "ast_hash": "ad7d82fb9695e438e526a790dfc32a1f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 107rev.png": {
+    "mtime": 1783583786.9692535,
+    "seen": 1790435195.2355907,
+    "ast_hash": "d184401777fdc003414ae4aaa0e7c07d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 108.png": {
+    "mtime": 1783583786.9707239,
+    "seen": 1790435195.2355914,
+    "ast_hash": "0cb6d0e10203cc9c0a2f2b5289ce4c26",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 108rev.png": {
+    "mtime": 1783583786.9712448,
+    "seen": 1790435195.2355921,
+    "ast_hash": "b4b9d2b08908f39240372bd6036ab84a",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 109.png": {
+    "mtime": 1783583786.9716926,
+    "seen": 1790435195.2355926,
+    "ast_hash": "c3c6f9140e363902d8403b408452922d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 109rev.png": {
+    "mtime": 1783583786.9720032,
+    "seen": 1790435195.2355936,
+    "ast_hash": "3f1f3bdcab6144326a36a65fc84d9472",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 10rev.png": {
+    "mtime": 1783583786.9724326,
+    "seen": 1790435195.2355943,
+    "ast_hash": "9b38d81c04f5a2dd168ccb73e075f806",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 11.png": {
+    "mtime": 1783583786.9730515,
+    "seen": 1790435195.2355947,
+    "ast_hash": "3390ebdefc1de132be8e8402f84638e9",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 110.png": {
+    "mtime": 1783583786.9735973,
+    "seen": 1790435195.2355955,
+    "ast_hash": "6b9dc011c3d6390adaf83487e7f4366c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 110rev.png": {
+    "mtime": 1783583786.975255,
+    "seen": 1790435195.2355962,
+    "ast_hash": "7ef17efdc0e3a007b6a8a1ac2f295cdc",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 111.png": {
+    "mtime": 1783583786.9771323,
+    "seen": 1790435195.235597,
+    "ast_hash": "77cd158fd3b74d86836e50e8b3bb9046",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 111rev.png": {
+    "mtime": 1783583786.9781024,
+    "seen": 1790435195.2355976,
+    "ast_hash": "fdfef7026635b257e93f3a513ce43ddb",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 112.png": {
+    "mtime": 1783583786.9785836,
+    "seen": 1790435195.2355983,
+    "ast_hash": "174c9c9f056067c17975edfa1a70d203",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 112rev.png": {
+    "mtime": 1783583786.9790633,
+    "seen": 1790435195.2355988,
+    "ast_hash": "eb807f3da293be6784ea4d2dbee6d976",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 11rev.png": {
+    "mtime": 1783583786.9796672,
+    "seen": 1790435195.2355995,
+    "ast_hash": "b67df0e8a8bdf2944d96293847d08388",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 12.png": {
+    "mtime": 1783583786.9802082,
+    "seen": 1790435195.2356005,
+    "ast_hash": "d7983821ec5ab82337b10b4af53bdec3",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 12rev.png": {
+    "mtime": 1783583786.9819598,
+    "seen": 1790435195.2356012,
+    "ast_hash": "d04ead1ed07210dbb1d746289f294843",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 13.png": {
+    "mtime": 1783583786.9837103,
+    "seen": 1790435195.2356017,
+    "ast_hash": "7d04f4d231c6451889f1186ece513fef",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 13rev.png": {
+    "mtime": 1783583786.9844947,
+    "seen": 1790435195.2356024,
+    "ast_hash": "591e8caf8c06c1adb69e44e1b5ac5853",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 14.png": {
+    "mtime": 1783583786.9851937,
+    "seen": 1790435195.235603,
+    "ast_hash": "7e07423e81186c10e114fc4e424b5223",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 14rev.png": {
+    "mtime": 1783583786.9857967,
+    "seen": 1790435195.235604,
+    "ast_hash": "201c82093c8d9372fcd31d7f747af94c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 15.png": {
+    "mtime": 1783583786.9867916,
+    "seen": 1790435195.2356045,
+    "ast_hash": "86ded4a9a086157e3ce60c486ccae6ac",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 15rev.png": {
+    "mtime": 1783583786.9878068,
+    "seen": 1790435195.2356052,
+    "ast_hash": "dd13f46afe93e398edd758721d8dbfd4",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 16.png": {
+    "mtime": 1783583786.9889102,
+    "seen": 1790435195.2356057,
+    "ast_hash": "2a3d53b59946e05fa678c0219255a356",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 16rev.png": {
+    "mtime": 1783583786.9905887,
+    "seen": 1790435195.2356064,
+    "ast_hash": "96efa73221c9029b763eb6fd0a531451",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 17.png": {
+    "mtime": 1783583786.991794,
+    "seen": 1790435195.2356074,
+    "ast_hash": "1ee9bcf9a229942252a84837b1138960",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 17rev.png": {
+    "mtime": 1783583786.9924204,
+    "seen": 1790435195.235608,
+    "ast_hash": "e9215ab1bf5ff6590f76f641d598e748",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 18.png": {
+    "mtime": 1783583786.993232,
+    "seen": 1790435195.2356086,
+    "ast_hash": "3179c2c59d1137eb66b475216745a6fa",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 18rev.png": {
+    "mtime": 1783583786.9938881,
+    "seen": 1790435195.2356093,
+    "ast_hash": "6c8422657888379be0b56ad4050f4c33",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 19.png": {
+    "mtime": 1783583786.994517,
+    "seen": 1790435195.23561,
+    "ast_hash": "4173fd45b92c29d3d509eef2b98a900d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 19rev.png": {
+    "mtime": 1783583786.9949243,
+    "seen": 1790435195.235611,
+    "ast_hash": "56479f79c6f0f6a16c1736593bdd8dc6",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 1rev.png": {
+    "mtime": 1783583786.9973974,
+    "seen": 1790435195.2356114,
+    "ast_hash": "7ed2a25d95ec94e96bb60cb8ee62c281",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 2.png": {
+    "mtime": 1783583786.9991229,
+    "seen": 1790435195.2356122,
+    "ast_hash": "8cb4370c9dbfc6903530bfd63a9f74d0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 20.png": {
+    "mtime": 1783583786.9997182,
+    "seen": 1790435195.2356129,
+    "ast_hash": "f5c6e05001ad33242024df56f01e2baa",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 20rev.png": {
+    "mtime": 1783583787.0002813,
+    "seen": 1790435195.2356133,
+    "ast_hash": "489c8ebf77fc3879694cbfb317a38886",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 21.png": {
+    "mtime": 1783583787.0008008,
+    "seen": 1790435195.2356143,
+    "ast_hash": "693dfd346a25d0da76bb6fe215c62f20",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 21rev.png": {
+    "mtime": 1783583787.001409,
+    "seen": 1790435195.235615,
+    "ast_hash": "a42bd5d18997df8f4be3f00f0058fb13",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 22.png": {
+    "mtime": 1783583787.0020275,
+    "seen": 1790435195.2356155,
+    "ast_hash": "a16dff665dd4d1f8d7c724c6df4a99ad",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 22rev.png": {
+    "mtime": 1783583787.0025487,
+    "seen": 1790435195.2356162,
+    "ast_hash": "40e6786268084e6807aaee5d82f29e81",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 23.png": {
+    "mtime": 1783583787.0043104,
+    "seen": 1790435195.235617,
+    "ast_hash": "9a21facecc4f5cb61a436f9e1185cee0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 23rev.png": {
+    "mtime": 1783583787.0059278,
+    "seen": 1790435195.2356179,
+    "ast_hash": "6c1524c762fd2e1e44931ba19f7dccb4",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 24.png": {
+    "mtime": 1783583787.0065281,
+    "seen": 1790435195.2356184,
+    "ast_hash": "348c664240bdec129e965e7cc9555b40",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 24rev.png": {
+    "mtime": 1783583787.0071247,
+    "seen": 1790435195.235619,
+    "ast_hash": "f7412688e19152856705e77eab0d77d2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 25.png": {
+    "mtime": 1783583787.0079558,
+    "seen": 1790435195.2356198,
+    "ast_hash": "6d30696830e53357c8225ca02be2dde0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 25rev.png": {
+    "mtime": 1783583787.0085373,
+    "seen": 1790435195.2356203,
+    "ast_hash": "0e00e9672b7c052a8b93ad76095634ea",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 26.png": {
+    "mtime": 1783583787.0090654,
+    "seen": 1790435195.2356212,
+    "ast_hash": "6e8295e579dda15df197e4e1f0fa6156",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 26rev.png": {
+    "mtime": 1783583787.0095863,
+    "seen": 1790435195.235622,
+    "ast_hash": "338e3684635770fceb1d59a069affefb",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 27.png": {
+    "mtime": 1783583787.0104015,
+    "seen": 1790435195.2356226,
+    "ast_hash": "f6e8589f2d5c4ce4d16c76fb34780990",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 27rev.png": {
+    "mtime": 1783583787.0119436,
+    "seen": 1790435195.2356231,
+    "ast_hash": "208311c3e9b93b01be17fc7875abd2c3",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 28.png": {
+    "mtime": 1783583787.0138245,
+    "seen": 1790435195.2356253,
+    "ast_hash": "089cd66b6d7f1b1db54fea40d26ac156",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 28rev.png": {
+    "mtime": 1783583787.0146458,
+    "seen": 1790435195.235626,
+    "ast_hash": "bd76807a1bdc2677012cd5a166941540",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 29.png": {
+    "mtime": 1783583787.0152843,
+    "seen": 1790435195.2356267,
+    "ast_hash": "f120212638267418b8e970dbe8a66ec3",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 29rev.png": {
+    "mtime": 1783583787.0157485,
+    "seen": 1790435195.2356272,
+    "ast_hash": "0dab3a5c12a1b22e3a58eb2bda92187d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 2rev.png": {
+    "mtime": 1783583787.0170987,
+    "seen": 1790435195.2356281,
+    "ast_hash": "c956901485696ca95660fad9155e2625",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 3.png": {
+    "mtime": 1783583787.0176358,
+    "seen": 1790435195.2356288,
+    "ast_hash": "c60f366b3b4205321fb3d79256f6ccac",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 30.png": {
+    "mtime": 1783583787.018121,
+    "seen": 1790435195.2356293,
+    "ast_hash": "a2e85e75bced3016c530bd7ad6485602",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 30rev.png": {
+    "mtime": 1783583787.019397,
+    "seen": 1790435195.23563,
+    "ast_hash": "93e332b96d50b5a22756af1bffdffd7f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 31.png": {
+    "mtime": 1783583787.0209484,
+    "seen": 1790435195.2356308,
+    "ast_hash": "9695cc23d97075af07671a52a67e601e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 31rev.png": {
+    "mtime": 1783583787.0215034,
+    "seen": 1790435195.2356317,
+    "ast_hash": "3fb5adc687d953800138adaf265bb80f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 32.png": {
+    "mtime": 1783583787.02236,
+    "seen": 1790435195.2356322,
+    "ast_hash": "863b50d6a42cf729ca7c4eacaeb02a0b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 32rev.png": {
+    "mtime": 1783583787.0232847,
+    "seen": 1790435195.235633,
+    "ast_hash": "b1d5c035315b76ba02e06852423cd978",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 33.png": {
+    "mtime": 1783583787.0237808,
+    "seen": 1790435195.2356336,
+    "ast_hash": "4ecf0d93edbfa2c4cec12773099aac2e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 33rev.png": {
+    "mtime": 1783583787.025629,
+    "seen": 1790435195.235634,
+    "ast_hash": "edf6574507a53d0b6a3302ea0cade28f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 34.png": {
+    "mtime": 1783583787.0264072,
+    "seen": 1790435195.235635,
+    "ast_hash": "bfd334ea33e3be2cd8b3a3769037f12e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 34rev.png": {
+    "mtime": 1783583787.0270846,
+    "seen": 1790435195.2356358,
+    "ast_hash": "cf7e1bb91d9a68f876339864f0f2e393",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 35.png": {
+    "mtime": 1783583787.0280437,
+    "seen": 1790435195.2356362,
+    "ast_hash": "2576e45ff1a7b39e447fbef7a6827e78",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 35rev.png": {
+    "mtime": 1783583787.0288727,
+    "seen": 1790435195.235637,
+    "ast_hash": "1bbf284118fb271872fac29660c364ac",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 36.png": {
+    "mtime": 1783583787.0294087,
+    "seen": 1790435195.2356377,
+    "ast_hash": "7a88629a4924f4fd0de4fe6810e6eb00",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 36rev.png": {
+    "mtime": 1783583787.0300565,
+    "seen": 1790435195.2356384,
+    "ast_hash": "8b0d993b127b5f40f06862178e673eaa",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 37.png": {
+    "mtime": 1783583787.030579,
+    "seen": 1790435195.235639,
+    "ast_hash": "6a4f06d39b48775eae2a45d0efea9a0a",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 37rev.png": {
+    "mtime": 1783583787.0311573,
+    "seen": 1790435195.2356396,
+    "ast_hash": "071e30f6f594a21a118017465524cd03",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 38.png": {
+    "mtime": 1783583787.032007,
+    "seen": 1790435195.2356403,
+    "ast_hash": "1608b9a498b012eab0b9e364c7a515b6",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 38rev.png": {
+    "mtime": 1783583787.033017,
+    "seen": 1790435195.235641,
+    "ast_hash": "eaa97a6a8fb8b6217ce98971331a87bc",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 39.png": {
+    "mtime": 1783583787.0334237,
+    "seen": 1790435195.235642,
+    "ast_hash": "2cc6c1a5a455fd2f983563b1d6a9ad82",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 39rev.png": {
+    "mtime": 1783583787.0337923,
+    "seen": 1790435195.2356424,
+    "ast_hash": "381b8cfb1ba38a13289b9720943b14a0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 3rev.png": {
+    "mtime": 1783583787.0342114,
+    "seen": 1790435195.2356431,
+    "ast_hash": "3a820e33f51e27afb6745a013db868b0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 4.png": {
+    "mtime": 1783583787.03458,
+    "seen": 1790435195.2356439,
+    "ast_hash": "1211c00430b357cef3858b78c289d586",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 40.png": {
+    "mtime": 1783583787.035084,
+    "seen": 1790435195.2356446,
+    "ast_hash": "4325ca356979ce57d518e542add238da",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 40rev.png": {
+    "mtime": 1783583787.0356684,
+    "seen": 1790435195.2356453,
+    "ast_hash": "adf8bb839a66fd5ac55958c86e0ccc50",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 41.png": {
+    "mtime": 1783583787.0360224,
+    "seen": 1790435195.235646,
+    "ast_hash": "d4b64c150de32e11287ec1b57d9e7856",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 41rev.png": {
+    "mtime": 1783583787.0363836,
+    "seen": 1790435195.2356467,
+    "ast_hash": "579abacf1d62163bd626b47271a2c26b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 42.png": {
+    "mtime": 1783583787.0378983,
+    "seen": 1790435195.2356472,
+    "ast_hash": "785671bb34196606f0677e363e239f27",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 42rev.png": {
+    "mtime": 1783583787.0383897,
+    "seen": 1790435195.235648,
+    "ast_hash": "a9caec63d021344c6462aaf32bf329f3",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 43.png": {
+    "mtime": 1783583787.0389967,
+    "seen": 1790435195.2356489,
+    "ast_hash": "4a5cb9ce133e54cb8a81fe7ca7bdd2e5",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 43rev.png": {
+    "mtime": 1783583787.0397787,
+    "seen": 1790435195.2356496,
+    "ast_hash": "22a061536f4d317f636b97c3516d780c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 44.png": {
+    "mtime": 1783583787.0401287,
+    "seen": 1790435195.23565,
+    "ast_hash": "fc055c1852157f18a5e46545c10a7ab5",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 44rev.png": {
+    "mtime": 1783583787.040534,
+    "seen": 1790435195.2356508,
+    "ast_hash": "cb2fa331223d0aeb84394931bcf1f14f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 45.png": {
+    "mtime": 1783583787.0410006,
+    "seen": 1790435195.2356515,
+    "ast_hash": "bb507814ca3041ddc8b92e2f471ea26c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 45rev.png": {
+    "mtime": 1783583787.0413966,
+    "seen": 1790435195.2356522,
+    "ast_hash": "243a442e94052acd0d6bdb9af6a0831d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 46.png": {
+    "mtime": 1783583787.0420747,
+    "seen": 1790435195.235653,
+    "ast_hash": "adb6e3f067cc3ee5cbdac32ea0f107ea",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 46rev.png": {
+    "mtime": 1783583787.0442882,
+    "seen": 1790435195.2356536,
+    "ast_hash": "38536fb583668b55494dd456d44547e6",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 47.png": {
+    "mtime": 1783583787.0449893,
+    "seen": 1790435195.235654,
+    "ast_hash": "7a80471330c3d0f37fb1f34e9696d32c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 47rev.png": {
+    "mtime": 1783583787.0458808,
+    "seen": 1790435195.2356548,
+    "ast_hash": "c9b28910528f2e87a15ed99793f93e8f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 48.png": {
+    "mtime": 1783583787.046327,
+    "seen": 1790435195.2356558,
+    "ast_hash": "b760369cbcf523400ba7b057ebd34ee2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 48rev.png": {
+    "mtime": 1783583787.0469372,
+    "seen": 1790435195.2356563,
+    "ast_hash": "39d26d63eead675b02ef03887411e551",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 49.png": {
+    "mtime": 1783583787.0474496,
+    "seen": 1790435195.235657,
+    "ast_hash": "ea36d21c7327ace6bfce2092bfa2e6e5",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 49rev.png": {
+    "mtime": 1783583787.047976,
+    "seen": 1790435195.2356577,
+    "ast_hash": "bef8544e28052dfcd1b339e9a3e47e08",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 4rev.png": {
+    "mtime": 1783583787.0484693,
+    "seen": 1790435195.2356582,
+    "ast_hash": "c5f3b433f5991f143e3588ae5b9e6e40",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 5.png": {
+    "mtime": 1783583787.0490131,
+    "seen": 1790435195.2356591,
+    "ast_hash": "bcc897bcbd0da907e3a178fb3dfcb872",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 50.png": {
+    "mtime": 1783583787.0500376,
+    "seen": 1790435195.2356598,
+    "ast_hash": "8efe1235a9ac21dd260fddbd6d320606",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 50rev.png": {
+    "mtime": 1783583787.051685,
+    "seen": 1790435195.2356606,
+    "ast_hash": "10d125a71bc554f775ccdc623c518d16",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 51.png": {
+    "mtime": 1783583787.0522444,
+    "seen": 1790435195.2356613,
+    "ast_hash": "104b8c46295d5859f4fbf9d2d410e85d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 51rev.png": {
+    "mtime": 1783583787.052723,
+    "seen": 1790435195.2356617,
+    "ast_hash": "8b5ce739e374ec5a7e1306426ed2367f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 52.png": {
+    "mtime": 1783583787.0534284,
+    "seen": 1790435195.2356627,
+    "ast_hash": "c3d72f1af6f46b07f0674a65bce88ac8",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 52rev.png": {
+    "mtime": 1783583787.0539224,
+    "seen": 1790435195.2356634,
+    "ast_hash": "506d7fa8f5110b53b38c0b1ede9c7063",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 53.png": {
+    "mtime": 1783583787.0545762,
+    "seen": 1790435195.235664,
+    "ast_hash": "618f05a8e38c9a4d5067d1a88f43e829",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 53rev.png": {
+    "mtime": 1783583787.0564888,
+    "seen": 1790435195.2356646,
+    "ast_hash": "ecb6e5f178c9d79a0343552619591f4d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 54.png": {
+    "mtime": 1783583787.0569453,
+    "seen": 1790435195.2356653,
+    "ast_hash": "8dc6a53fca5f963f49bb476772499f89",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 54rev.png": {
+    "mtime": 1783583787.057889,
+    "seen": 1790435195.235666,
+    "ast_hash": "25ac286858274edf789f13e265bc6e68",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 55.png": {
+    "mtime": 1783583787.0584104,
+    "seen": 1790435195.2356668,
+    "ast_hash": "0ab66419374c253567d837c2e1962dd8",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 55rev.png": {
+    "mtime": 1783583787.0589619,
+    "seen": 1790435195.2356675,
+    "ast_hash": "e53e4ecf815177336f8d69d5da563a01",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 56.png": {
+    "mtime": 1783583787.0594652,
+    "seen": 1790435195.235668,
+    "ast_hash": "10cd4b666fb7fe68c237a656f8e75607",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 56rev.png": {
+    "mtime": 1783583787.0599434,
+    "seen": 1790435195.2356687,
+    "ast_hash": "f96d573d460a4f9f17d3755f1728a13b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 57.png": {
+    "mtime": 1783583787.0604727,
+    "seen": 1790435195.2356696,
+    "ast_hash": "64a2182e390fd23ef41eac80a4e2e15c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 57rev.png": {
+    "mtime": 1783583787.0610907,
+    "seen": 1790435195.23567,
+    "ast_hash": "72b1cd63266205eae2fbdc12db5bb35a",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 58.png": {
+    "mtime": 1783583787.0628963,
+    "seen": 1790435195.2356708,
+    "ast_hash": "f9b0fea7e27acc5ebb1c838998abf17e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 58rev.png": {
+    "mtime": 1783583787.0644064,
+    "seen": 1790435195.2356715,
+    "ast_hash": "4b643fe6577f368ea9de13170148d94c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 59.png": {
+    "mtime": 1783583787.0649593,
+    "seen": 1790435195.235672,
+    "ast_hash": "5c04a5daf7b291705d4237049b252cb2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 59rev.png": {
+    "mtime": 1783583787.0653975,
+    "seen": 1790435195.235673,
+    "ast_hash": "b6b351a2aa5ddcc22d0820f1abaf84bb",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 5rev.png": {
+    "mtime": 1783583787.0662227,
+    "seen": 1790435195.2356737,
+    "ast_hash": "162d94ad6ac84063bc88f01adcd51650",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 6.png": {
+    "mtime": 1783583787.0671194,
+    "seen": 1790435195.2356744,
+    "ast_hash": "1dd8be94437d532c5ff44f4485b89121",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 60.png": {
+    "mtime": 1783583787.0677695,
+    "seen": 1790435195.2356749,
+    "ast_hash": "60a9b2b542408bf005d37fe20af8f2db",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 60rev.png": {
+    "mtime": 1783583787.068554,
+    "seen": 1790435195.2356756,
+    "ast_hash": "b34fb690ae636000c581e7b118b24cf8",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 61.png": {
+    "mtime": 1783583787.070186,
+    "seen": 1790435195.2356765,
+    "ast_hash": "6f452be7d75c6708e7d1521d3e60089b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 61rev.png": {
+    "mtime": 1783583787.0706477,
+    "seen": 1790435195.235677,
+    "ast_hash": "84882c9eb07e56789890adb0321312a1",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 62.png": {
+    "mtime": 1783583787.0713034,
+    "seen": 1790435195.2356777,
+    "ast_hash": "f35059fb2398ea6239a16a5195110195",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 62rev.png": {
+    "mtime": 1783583787.0721183,
+    "seen": 1790435195.2356782,
+    "ast_hash": "3a38218136862d49d4c5b2dcf05b14cd",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 63.png": {
+    "mtime": 1783583787.0728288,
+    "seen": 1790435195.235679,
+    "ast_hash": "5a7f2797858d87d1672bec9d448af0be",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 63rev.png": {
+    "mtime": 1783583787.0732942,
+    "seen": 1790435195.2356796,
+    "ast_hash": "242c39a5bcafe2f5de4f8f652103871d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 64.png": {
+    "mtime": 1783583787.0738614,
+    "seen": 1790435195.2356803,
+    "ast_hash": "9a8a9ca31392dc3752ff5baa3c9826dc",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 64rev.png": {
+    "mtime": 1783583787.0744183,
+    "seen": 1790435195.235681,
+    "ast_hash": "3ca0158b0d511e110f6c22c640ddcad4",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 65.png": {
+    "mtime": 1783583787.0763514,
+    "seen": 1790435195.2356818,
+    "ast_hash": "b7d64a0051386fe1bd97467b04fdd6a2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 65rev.png": {
+    "mtime": 1783583787.0768044,
+    "seen": 1790435195.2356827,
+    "ast_hash": "1227b9f5ffbc2080ec92cc296b028e13",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 66.png": {
+    "mtime": 1783583787.0782385,
+    "seen": 1790435195.2356834,
+    "ast_hash": "a9e88dadcf1d292dcd93ffd388afa87f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 66rev.png": {
+    "mtime": 1783583787.0788987,
+    "seen": 1790435195.2356842,
+    "ast_hash": "c77712681eadba5ca7e95241fc0a0c8f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 67.png": {
+    "mtime": 1783583787.0795662,
+    "seen": 1790435195.2356846,
+    "ast_hash": "bf1eae79da0b3dd6a313bcac8b37e21a",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 67rev.png": {
+    "mtime": 1783583787.0802274,
+    "seen": 1790435195.2356853,
+    "ast_hash": "9036197150deda1f5de7779099662fde",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 68.png": {
+    "mtime": 1783583787.0806339,
+    "seen": 1790435195.235686,
+    "ast_hash": "10049e951a8e1fd213b24e8fdbd9bb03",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 68rev.png": {
+    "mtime": 1783583787.0811763,
+    "seen": 1790435195.2356865,
+    "ast_hash": "72d61de05133dc0d954f34f29e53b08e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 69.png": {
+    "mtime": 1783583787.081881,
+    "seen": 1790435195.2356875,
+    "ast_hash": "6703474449acf1b76d3d9e9cfddd9d1e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 69rev.png": {
+    "mtime": 1783583787.0824635,
+    "seen": 1790435195.2356882,
+    "ast_hash": "044f54e76c2cd6fd794711f12062fa26",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 6rev.png": {
+    "mtime": 1783583787.0832715,
+    "seen": 1790435195.2356887,
+    "ast_hash": "1b30991e8d16e0e49fd90f3ec3630846",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 7.png": {
+    "mtime": 1783583787.0836437,
+    "seen": 1790435195.2356894,
+    "ast_hash": "55435c6556bf90d3ba3ca0b93ede2b20",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 70.png": {
+    "mtime": 1783583787.0842505,
+    "seen": 1790435195.2356904,
+    "ast_hash": "e60b536e86c62b7f4d2fe6f3916a9143",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 70rev.png": {
+    "mtime": 1783583787.0848863,
+    "seen": 1790435195.2356908,
+    "ast_hash": "fab419b1c3803734480083198ae3a341",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 71.png": {
+    "mtime": 1783583787.08648,
+    "seen": 1790435195.2356915,
+    "ast_hash": "3694343162ce97a982a87818953f8df0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 71rev.png": {
+    "mtime": 1783583787.086923,
+    "seen": 1790435195.2356923,
+    "ast_hash": "549b5eba72a4c83021e46e016e041332",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 72.png": {
+    "mtime": 1783583787.0874195,
+    "seen": 1790435195.2356927,
+    "ast_hash": "07e3f1351390f225fd8c7c6bdb132324",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 72rev.png": {
+    "mtime": 1783583787.0879617,
+    "seen": 1790435195.2356935,
+    "ast_hash": "218731a31230427223a355bfa0f0085c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 73.png": {
+    "mtime": 1783583787.0887222,
+    "seen": 1790435195.2356944,
+    "ast_hash": "bee3b90a57fa8b900df51b0e94c7163a",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 73rev.png": {
+    "mtime": 1783583787.089439,
+    "seen": 1790435195.235695,
+    "ast_hash": "c22120b7a87e7370cf3b21b562bdb189",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 74.png": {
+    "mtime": 1783583787.0899668,
+    "seen": 1790435195.2356956,
+    "ast_hash": "3c448fd59e3aec1e2e0548b1bbe6bf0b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 74rev.png": {
+    "mtime": 1783583787.09041,
+    "seen": 1790435195.2356963,
+    "ast_hash": "799353fb4c3c2f7174f6fdec4508caf2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 75.png": {
+    "mtime": 1783583787.090726,
+    "seen": 1790435195.2356968,
+    "ast_hash": "b14095526688ba8c2d4524f315efbf2a",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 75rev.png": {
+    "mtime": 1783583787.0910645,
+    "seen": 1790435195.2356977,
+    "ast_hash": "e719b2e5e735f57ac4bd0f21925c73a8",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 76.png": {
+    "mtime": 1783583787.0914838,
+    "seen": 1790435195.2356982,
+    "ast_hash": "695563c76b72532a4d04fa7d099586d3",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 76rev.png": {
+    "mtime": 1783583787.0919065,
+    "seen": 1790435195.235699,
+    "ast_hash": "9a0eda48141d7f6a8090757a950d4ea6",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 77.png": {
+    "mtime": 1783583787.092653,
+    "seen": 1790435195.2356997,
+    "ast_hash": "ee9c5a054c7a7c0151f92a600ad16180",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 77rev.png": {
+    "mtime": 1783583787.0941315,
+    "seen": 1790435195.2357001,
+    "ast_hash": "b2e79b1c7ad20847050392b1c31be0d7",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 78.png": {
+    "mtime": 1783583787.0954103,
+    "seen": 1790435195.235701,
+    "ast_hash": "a4a362709f37ce46e9803bc5571e907d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 78rev.png": {
+    "mtime": 1783583787.0966363,
+    "seen": 1790435195.2357018,
+    "ast_hash": "72e4037556a9940ef99598404be42ff2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 79.png": {
+    "mtime": 1783583787.0983462,
+    "seen": 1790435195.2357023,
+    "ast_hash": "22e55f55389baabd6c70b779ca3e371f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 79rev.png": {
+    "mtime": 1783583787.1005046,
+    "seen": 1790435195.235703,
+    "ast_hash": "0b24b1947e112e8cbc1c3c4a747f0fe1",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 7rev.png": {
+    "mtime": 1783583787.101002,
+    "seen": 1790435195.2357035,
+    "ast_hash": "f4d0e15ef5544b51806a3ef9be1fbe7c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 8.png": {
+    "mtime": 1783583787.1027265,
+    "seen": 1790435195.2357044,
+    "ast_hash": "4e6612e9ac825ca3bb07a835bd066e32",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 80.png": {
+    "mtime": 1783583787.1034014,
+    "seen": 1790435195.2357051,
+    "ast_hash": "8a082ec62c2a740c6355a391b3fe6675",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 80rev.png": {
+    "mtime": 1783583787.104033,
+    "seen": 1790435195.2357059,
+    "ast_hash": "5a49856a36dfab70dc6ffe439e7778a9",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 81.png": {
+    "mtime": 1783583787.1045926,
+    "seen": 1790435195.2357063,
+    "ast_hash": "c0439e6a43785a86d76244fb681f2a60",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 81rev.png": {
+    "mtime": 1783583787.1049995,
+    "seen": 1790435195.235707,
+    "ast_hash": "26a5cd5b808e44046d48b12b62296a2f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 82.png": {
+    "mtime": 1783583787.1056004,
+    "seen": 1790435195.235708,
+    "ast_hash": "e1b867599164c1cd3a9a34f8b8a7f8d0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 82rev.png": {
+    "mtime": 1783583787.1062477,
+    "seen": 1790435195.2357085,
+    "ast_hash": "8c2bcc6fcb71b269e9e0c3865e93d8a0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 83.png": {
+    "mtime": 1783583787.1066825,
+    "seen": 1790435195.2357092,
+    "ast_hash": "9873e3dbd40f558efdea4e69a9c1587a",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 83rev.png": {
+    "mtime": 1783583787.1071918,
+    "seen": 1790435195.23571,
+    "ast_hash": "d1f4c6e71475673c09d72af5d69ab962",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 84.png": {
+    "mtime": 1783583787.1075842,
+    "seen": 1790435195.2357104,
+    "ast_hash": "a35f140052be7a4b0f7b7ec1a69863ee",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 84rev.png": {
+    "mtime": 1783583787.1081417,
+    "seen": 1790435195.2357113,
+    "ast_hash": "41afeed9cac9223a76f8e27cc307527e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 85.png": {
+    "mtime": 1783583787.1085362,
+    "seen": 1790435195.235712,
+    "ast_hash": "a80729a756fc3d3469a0405546096eb2",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 85rev.png": {
+    "mtime": 1783583787.109078,
+    "seen": 1790435195.2357125,
+    "ast_hash": "5950c2dca507c25b43184bffbe347e29",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 86.png": {
+    "mtime": 1783583787.109628,
+    "seen": 1790435195.2357132,
+    "ast_hash": "a2c59bd9d6060caeb4995c448bfd7cb0",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 86rev.png": {
+    "mtime": 1783583787.110332,
+    "seen": 1790435195.235714,
+    "ast_hash": "b53d38506355c72bf11e1b561cc2db14",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 87.png": {
+    "mtime": 1783583787.1123629,
+    "seen": 1790435195.235715,
+    "ast_hash": "d6f870908e81edf2b6d1759d0cff3474",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 87rev.png": {
+    "mtime": 1783583787.1131468,
+    "seen": 1790435195.2357154,
+    "ast_hash": "031c6d6f8045572a94f9d7905321b48e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 88.png": {
+    "mtime": 1783583787.1137116,
+    "seen": 1790435195.235716,
+    "ast_hash": "0b05f16bda196871a3bd406bcfbdf753",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 88rev.png": {
+    "mtime": 1783583787.114184,
+    "seen": 1790435195.2357168,
+    "ast_hash": "a48beacb6e0910691a2d5c17b2796652",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 89.png": {
+    "mtime": 1783583787.1146252,
+    "seen": 1790435195.2357173,
+    "ast_hash": "a5125dd23ab896e77b5afa186442db48",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 89rev.png": {
+    "mtime": 1783583787.115024,
+    "seen": 1790435195.2357183,
+    "ast_hash": "3796152baaffa6a6a29736785fb90b7b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 8rev.png": {
+    "mtime": 1783583787.1158147,
+    "seen": 1790435195.2357187,
+    "ast_hash": "eaf61ae926223b009d1f4eda261a5889",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 9.png": {
+    "mtime": 1783583787.1162934,
+    "seen": 1790435195.2357194,
+    "ast_hash": "2de2cbb3d51fb35db815347f0e3b165e",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 90.png": {
+    "mtime": 1783583787.116716,
+    "seen": 1790435195.23572,
+    "ast_hash": "c43307ce9935e795aa2012836224fbbf",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 90rev.png": {
+    "mtime": 1783583787.1170766,
+    "seen": 1790435195.2357206,
+    "ast_hash": "6665dbc2d7431904d71a50d31ce1be3b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 91.png": {
+    "mtime": 1783583787.1174908,
+    "seen": 1790435195.2357216,
+    "ast_hash": "db650eda10b3673eb96f10ad97995edc",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 91rev.png": {
+    "mtime": 1783583787.1178946,
+    "seen": 1790435195.2357223,
+    "ast_hash": "fc1b3d844cf5a8fee0d6059c6c97ad6f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 92.png": {
+    "mtime": 1783583787.1184163,
+    "seen": 1790435195.2357228,
+    "ast_hash": "d9118c2c3f8d1f902edb8ce8f61f0d8b",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 92rev.png": {
+    "mtime": 1783583787.1191313,
+    "seen": 1790435195.2357235,
+    "ast_hash": "b0b7fe77fa9fb8ccbc39ac0c4603af87",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 93.png": {
+    "mtime": 1783583787.1196318,
+    "seen": 1790435195.2357242,
+    "ast_hash": "bea8f5cf867819f3d67091ac32f78994",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 93rev.png": {
+    "mtime": 1783583787.120105,
+    "seen": 1790435195.2357252,
+    "ast_hash": "0e01d3846008217c0952fc3943154320",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 94.png": {
+    "mtime": 1783583787.1205847,
+    "seen": 1790435195.2357259,
+    "ast_hash": "38b6912b275481f32d399fa76d87151f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 94rev.png": {
+    "mtime": 1783583787.1224937,
+    "seen": 1790435195.2357264,
+    "ast_hash": "eae3360bda232319751718a4f2c4152c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 95.png": {
+    "mtime": 1783583787.123177,
+    "seen": 1790435195.235727,
+    "ast_hash": "38e7036295be5bb9f29eb926a4c73630",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 95rev.png": {
+    "mtime": 1783583787.123641,
+    "seen": 1790435195.2357278,
+    "ast_hash": "cb4a5656f988d02a1ee968b5744c1b7c",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 96.png": {
+    "mtime": 1783583787.1243439,
+    "seen": 1790435195.2357287,
+    "ast_hash": "816a939550cada2d076e0e83fe64778f",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 96rev.png": {
+    "mtime": 1783583787.124921,
+    "seen": 1790435195.2357295,
+    "ast_hash": "b5e26eabab045b443ea6cc377252d654",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 97.png": {
+    "mtime": 1783583787.1256437,
+    "seen": 1790435195.2357302,
+    "ast_hash": "92faa42b5b4f79070d5f9758e1017117",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 97rev.png": {
+    "mtime": 1783583787.1260993,
+    "seen": 1790435195.235731,
+    "ast_hash": "a4686600d6a69382fc99b640b7332507",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 98.png": {
+    "mtime": 1783583787.1267085,
+    "seen": 1790435195.2357316,
+    "ast_hash": "8a075d1fe04731293f534d7eaf8f439d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 98rev.png": {
+    "mtime": 1783583787.127205,
+    "seen": 1790435195.2357326,
+    "ast_hash": "8162a5cc3d7b928be5710497af40386d",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 99.png": {
+    "mtime": 1783583787.127602,
+    "seen": 1790435195.2357333,
+    "ast_hash": "a40d498ebbd66ec3d4e5a22608075a57",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 99rev.png": {
+    "mtime": 1783583787.1280077,
+    "seen": 1790435195.2357337,
+    "ast_hash": "f93e053be01ca049cdf1c66452293496",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/cards/JW Timeline 9rev.png": {
+    "mtime": 1783583787.129999,
+    "seen": 1790435195.2357345,
+    "ast_hash": "3f6bf878097fa11ec5379698c3a08d26",
+    "semantic_hash": ""
+  },
+  "switch-port/romfs/images/logo.png": {
+    "mtime": 1790433760.2497041,
+    "seen": 1790435195.2357352,
+    "ast_hash": "acd314185e7fe279094fc03d98520127",
+    "semantic_hash": ""
+  },
+  "Claude outputs/estudio-expansiones.png": {
+    "mtime": 1790435255.1667569,
+    "seen": 1790448400.626775,
+    "ast_hash": "a38dd29562af34e64d187e2bf4e75fcc",
+    "semantic_hash": ""
+  },
+  "Claude outputs/panel-expansiones.png": {
+    "mtime": 1790435255.6117868,
+    "seen": 1790448400.626776,
+    "ast_hash": "56627e2c0e0fe93736123ea6b4d378f3",
+    "semantic_hash": ""
+  },
+  "switch-port/include/ldn_wireless.hpp": {
+    "mtime": 1792967052.8583112,
+    "seen": 1792967537.966354,
+    "ast_hash": "c71116087fae3ce7d1d9fdd339f1c825",
+    "semantic_hash": ""
+  },
+  "switch-port/include/network_protocol.hpp": {
+    "mtime": 1792967323.656202,
+    "seen": 1792967537.9663548,
+    "ast_hash": "efb1a890780c0d48ffd60cc7f6367a38",
+    "semantic_hash": ""
+  },
+  "switch-port/include/network_transport.hpp": {
+    "mtime": 1792967323.6845572,
+    "seen": 1792967537.9663548,
+    "ast_hash": "005ff64465c3856fae105a8912509620",
+    "semantic_hash": ""
+  },
+  "switch-port/include/ui_state.hpp": {
+    "mtime": 1792966361.021268,
+    "seen": 1792967537.966357,
+    "ast_hash": "4da765f9b502084ed0cf3721731a209d",
+    "semantic_hash": ""
+  },
+  "switch-port/source/ldn_wireless.cpp": {
+    "mtime": 1792967264.598085,
+    "seen": 1792967537.966358,
+    "ast_hash": "a7a3e729255793227edf107e640cef3c",
+    "semantic_hash": ""
+  },
+  "switch-port/source/network_protocol.cpp": {
+    "mtime": 1792966999.8360384,
+    "seen": 1792967537.9663591,
+    "ast_hash": "dde412b0ce0659bcd81749740a14f9e1",
+    "semantic_hash": ""
+  },
+  "switch-port/source/network_transport.cpp": {
+    "mtime": 1792967323.7124543,
+    "seen": 1792967537.96636,
+    "ast_hash": "66f8c3d8effd77233ff87f245baaf578",
+    "semantic_hash": ""
+  },
+  "switch-port/tests/network_tests.cpp": {
+    "mtime": 1792967352.7300696,
+    "seen": 1792967537.966361,
+    "ast_hash": "9d28f4d182443c9660c8e07ac22f45e2",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261025_220452_7462f550_a\u00f1adir\u00edas_alguna_mejora_al_port_de_switch.md": {
+    "mtime": 1792965892.7168646,
+    "seen": 1792967537.9663832,
+    "ast_hash": "a2abffddfeb11f8f4a52a8c12021346b",
+    "semantic_hash": ""
+  },
+  "dlc-src/taller-de-cartas/draft.json": {
+    "mtime": 1793280033.5775568,
+    "seen": 1793280120.208589,
+    "ast_hash": "41ac95f649a6a64d536eeea6bc93b20b",
+    "semantic_hash": ""
+  },
+  "studio/cardRenderer.test.ts": {
+    "mtime": 1793280073.6238751,
+    "seen": 1793280120.208616,
+    "ast_hash": "1d9b04ad8ef5a601a636e54224132c37",
+    "semantic_hash": ""
+  },
+  "studio/encodeCanvas.ts": {
+    "mtime": 1793279671.369754,
+    "seen": 1793280120.208618,
+    "ast_hash": "36aabc1dc2c18a745399db9a8e6cd861",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-10-29-card-editor.md": {
+    "mtime": 1793280543.037334,
+    "seen": 1793280543.9297621,
+    "ast_hash": "4e1722fc6201cdfe112c0b86c249554d",
+    "semantic_hash": "994d51294ef82b9905216b7f1611f232"
+  },
+  "docs/superpowers/specs/2026-10-29-card-editor-design.md": {
+    "mtime": 1793279598.149847,
+    "seen": 1793280476.3884249,
+    "ast_hash": "7f55290e94d61210f53fbe49939c2f2a",
+    "semantic_hash": "7f55290e94d61210f53fbe49939c2f2a"
+  },
+  "dlc-src/taller-de-cartas/art/113.webp": {
+    "mtime": 1793280032.8686345,
+    "seen": 1793280120.2086651,
+    "ast_hash": "f55c1e93b1ab3f6033e96490c0bdb4a2",
+    "semantic_hash": ""
+  }
+}

@@ -1,7 +1,6 @@
-import { doc, getDoc, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { Timestamp, doc, getDoc, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { GameState, Player, Card, OnlineGamePhase } from '../types';
-import { CARD_DATA } from '../data/cards';
-import { shuffleArray } from '../utils/shuffle';
+import { deckService } from './deckService';
 import { canPlaceCard, getValidTimelineMoves } from '../utils/timelineRules';
 import { drawReplacementCard } from '../utils/drawReplacementCard';
 import { firestoreDb } from './firebaseClient';
@@ -13,7 +12,14 @@ type RealtimeGameDocument = GameState & {
   createdAt?: unknown;
   updatedAt?: unknown;
   lastSeenAt?: Record<string, unknown>;
+  expiresAt?: unknown;
 };
+
+// Caducidad de la sala: cada jugada y cada latido la renuevan. Queda preparada
+// para una política TTL de Firestore sobre expiresAt, que borraría las salas
+// abandonadas; TTL exige facturación (plan Blaze), así que hoy no está activa.
+const REALTIME_GAME_TTL_MS = 12 * 60 * 60 * 1000;
+const nextExpiry = () => Timestamp.fromMillis(Date.now() + REALTIME_GAME_TTL_MS);
 
 const BIBLICAL_NAMES = [
   'David', 'Abigail', 'Ruth', 'Pablo', 'Sara', 'Abraham', 'Moisés', 'María',
@@ -32,9 +38,15 @@ function getRandomBiblicalName(usedNames: string[]): string {
   return availableNames[Math.floor(Math.random() * availableNames.length)];
 }
 
+// Mismo alfabeto que las Cloud Functions: sin 0/O ni 1/I para evitar confusiones
+// al dictar el código. 32^6 ≈ 10^9 combinaciones: no se pueden enumerar las salas.
+const GAME_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
 function generateShortId(): string {
-  const number = Math.floor(Math.random() * 9000) + 1000;
-  return `JW-${number}`;
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  const suffix = Array.from(bytes, byte => GAME_CODE_ALPHABET[byte % GAME_CODE_ALPHABET.length]).join('');
+  return `JW-${suffix}`;
 }
 
 function toGameState(data: RealtimeGameDocument): GameState {
@@ -114,6 +126,7 @@ class GameService {
       participantAuthIds: this.participantAuthIds,
       createdBy: this.createdBy,
       updatedAt: serverTimestamp(),
+      expiresAt: nextExpiry(),
     };
 
     await updateDoc(this.gameRef(this.gameState.id), gameDoc as { [key: string]: any });
@@ -145,6 +158,7 @@ class GameService {
 
     updateDoc(this.gameRef(this.subscribedGameId), {
       [`lastSeenAt.${this.localPlayerId}`]: serverTimestamp(),
+      expiresAt: nextExpiry(),
     }).catch(() => {
       // Sin conexión momentánea: se reintenta en el siguiente latido
     });
@@ -278,6 +292,18 @@ class GameService {
       if (gameState.phase === OnlineGamePhase.PLAYING) {
         const remainingHumanPlayers = gameState.players.filter(player => !player.isAI && player.id !== leavingPlayerId);
 
+        if (remainingHumanPlayers.length === 0) {
+          // Se va el último humano de una partida con bots: se cierra para que
+          // el documento no quede eternamente en PLAYING.
+          await updateDoc(this.gameRef(gameState.id), {
+            phase: OnlineGamePhase.GAME_OVER,
+            winner: null,
+            message: `${leavingPlayer.name} ha abandonado la partida.`,
+            updatedAt: serverTimestamp(),
+          });
+          return;
+        }
+
         if (remainingHumanPlayers.length === 1) {
           const winner = remainingHumanPlayers[0];
           await updateDoc(this.gameRef(gameState.id), {
@@ -375,6 +401,7 @@ class GameService {
         createdBy: userId,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
+        expiresAt: nextExpiry(),
       };
 
       await setDoc(gameRef, gameDoc);
@@ -529,7 +556,10 @@ class GameService {
     if (!this.isHost || !this.gameState || this.gameState.id !== gameId || this.gameState.hostId !== playerId) return;
     if (this.gameState.players.length < 2 || this.gameState.phase !== OnlineGamePhase.LOBBY) return;
 
-    const shuffledDeck = shuffleArray(CARD_DATA);
+    // Mazo completo del anfitrión, incluidas sus expansiones (DLC) activas: las
+    // cartas viajan con su imageUrl, así que el resto ve las imágenes aunque no
+    // tenga el paquete descargado.
+    const shuffledDeck = deckService.shuffleDeck('complete');
     const initialTimelineCard = shuffledDeck.pop();
     if (!initialTimelineCard) return;
 

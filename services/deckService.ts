@@ -14,25 +14,29 @@ export interface Deck {
 
 class DeckService {
   private decks: Deck[] = [];
+  private expansionCards: Card[] = [];
 
   constructor() {
     this.initializeDecks();
   }
 
   private initializeDecks(): void {
+    // Mazo base + cartas de las expansiones (DLC) que el jugador tenga activas
+    const allCards = [...CARD_DATA, ...this.expansionCards];
+
     // Complete Bible deck (all cards)
     this.decks.push({
       id: 'complete',
       name: 'Biblia Completa',
       description: 'Todos los eventos bíblicos desde la creación hasta los apóstoles',
       icon: '📖',
-      cards: [...CARD_DATA],
+      cards: [...allCards],
       difficulty: 'hard',
       color: 'purple',
     });
 
     // Old Testament - Before Christ
-    const oldTestamentCards = CARD_DATA.filter(card => card.year < 0);
+    const oldTestamentCards = allCards.filter(card => card.year < 0);
     this.decks.push({
       id: 'old_testament',
       name: 'Antiguo Testamento',
@@ -44,7 +48,7 @@ class DeckService {
     });
 
     // New Testament - After Christ
-    const newTestamentCards = CARD_DATA.filter(card => card.year >= 0);
+    const newTestamentCards = allCards.filter(card => card.year >= 0);
     this.decks.push({
       id: 'new_testament',
       name: 'Nuevo Testamento',
@@ -56,7 +60,7 @@ class DeckService {
     });
 
     // Patriarchs (Before Moses)
-    const patriarchCards = CARD_DATA.filter(card =>
+    const patriarchCards = allCards.filter(card =>
       card.year < -1593 && card.year >= -4026
     );
     this.decks.push({
@@ -70,7 +74,7 @@ class DeckService {
     });
 
     // Kings and Prophets
-    const kingsCards = CARD_DATA.filter(card =>
+    const kingsCards = allCards.filter(card =>
       card.year >= -1117 && card.year < -539
     );
     this.decks.push({
@@ -84,7 +88,7 @@ class DeckService {
     });
 
     // Jesus' Life
-    const jesusCards = CARD_DATA.filter(card =>
+    const jesusCards = allCards.filter(card =>
       card.year >= -2 && card.year <= 33
     );
     this.decks.push({
@@ -98,7 +102,7 @@ class DeckService {
     });
 
     // Early Church
-    const churchCards = CARD_DATA.filter(card =>
+    const churchCards = allCards.filter(card =>
       card.year > 33 && card.year <= 100
     );
     this.decks.push({
@@ -112,7 +116,7 @@ class DeckService {
     });
 
     // Creation to Flood
-    const creationCards = CARD_DATA.filter(card =>
+    const creationCards = allCards.filter(card =>
       card.year <= -2370 && card.year >= -14000000000
     );
     this.decks.push({
@@ -126,7 +130,7 @@ class DeckService {
     });
 
     // Exile and Return
-    const exileCards = CARD_DATA.filter(card =>
+    const exileCards = allCards.filter(card =>
       card.year >= -625 && card.year <= -406
     );
     this.decks.push({
@@ -138,6 +142,26 @@ class DeckService {
       difficulty: 'medium',
       color: 'rose',
     });
+  }
+
+  // Registra las cartas de las expansiones activas y reconstruye los mazos.
+  // Se descartan IDs que choquen con el mazo base o entre expansiones.
+  setExpansionCards(cards: Card[]): void {
+    const takenIds = new Set(CARD_DATA.map(card => card.id));
+    this.expansionCards = cards.filter(card => {
+      if (takenIds.has(card.id)) {
+        console.warn('[DeckService] Carta de expansión ignorada por ID repetido:', card.id);
+        return false;
+      }
+      takenIds.add(card.id);
+      return true;
+    });
+    this.decks = [];
+    this.initializeDecks();
+  }
+
+  getExpansionCardCount(): number {
+    return this.expansionCards.length;
   }
 
   // Get all available decks
